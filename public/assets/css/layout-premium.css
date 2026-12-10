@@ -806,6 +806,11 @@ body.agence-open {
 
 .footer-legal-link:hover { color: var(--gold); }
 
+/* Liens vers les sites frères de l'écosystème Tony Alpha 8.0 */
+.footer-eco { font-size: 0.85rem; color: var(--shell-text); }
+.footer-eco a { color: var(--gold); text-decoration: none; }
+.footer-eco a:hover { text-decoration: underline; }
+
 /* ---------- Fil d'Ariane ---------- */
 .breadcrumb-wrapper {
     background: transparent;
