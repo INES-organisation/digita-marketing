@@ -1,8 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
-const root = '/home/user/digita-marketing';
+const root = process.env.DIGITA_ROOT || require('path').resolve(__dirname, '../..');
 const arts = JSON.parse(fs.readFileSync(root + '/database/blog/articles.json', 'utf8'));
-const logo = 'data:image/webp;base64,' + fs.readFileSync(root + '/public/assets/images/v2/logo-digita.webp').toString('base64');
+const logo = 'data:image/png;base64,' + fs.readFileSync(root + '/public/assets/images/brand/lettrage-dark.png').toString('base64');
 const html = a => `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">

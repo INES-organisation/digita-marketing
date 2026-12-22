@@ -68,7 +68,7 @@ main{max-width:520px;text-align:center}h1{color:#fff;font-size:1.8rem;margin:1.2
 a{display:inline-block;margin:.4rem;padding:.8rem 1.4rem;border-radius:50px;text-decoration:none;font-weight:700}
 .p{background:linear-gradient(135deg,#d4af37,#f4d03f);color:#050505}.g{border:1px solid #25d366;color:#25d366}
 img{width:150px;height:auto}</style></head><body><main>
-<img src="/assets/images/logo-480.webp" alt="DIGITA" width="150" height="35">
+<img src="/assets/images/brand/lettrage-dark@2x.webp" alt="DIGITA" width="154" height="35">
 <h1>Un souci technique momentané</h1>
 <p>La page n'a pas pu s'afficher. Réessayez dans quelques instants ; si cela persiste, écrivez-nous, nous corrigeons au plus vite.</p>
 <p><a class="p" href="/">Retour à l'accueil</a><a class="g" href="https://wa.me/262693487817">WhatsApp</a></p>

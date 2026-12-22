@@ -110,7 +110,7 @@ get("/boutique", pages.boutique)
 get("/solutions", pages.solutions)
 get("/solution", pages.redirect_to("/solutions"))
 # Anciennes adresses du site PHP (boutique fictive, fiches solutions) encore connues de Google : 301.
-get("/favicon.ico", pages.moved_to("/assets/images/digita.png"))
+get("/favicon.ico", pages.moved_to("/assets/images/brand/favicon.ico"))
 get("/solutions/categorie/:cat", pages.moved_to("/solutions"))
 get("/solutions/:slug", pages.moved_to("/solutions"))
 get("/boutique/search", pages.boutique_search)

@@ -18,7 +18,7 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ROOT / "python" / "digita" / "boutique_files"
-LOGO = ROOT / "public" / "assets" / "images" / "logo-480.png"
+LOGO = ROOT / "public" / "assets" / "images" / "brand" / "lettrage-dark.png"
 
 CSS = """
 @page { size: A4; margin: 22mm 18mm 20mm 18mm; }

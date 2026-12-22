@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ h(coalesce(title, pageTitle, 'Agence IA & Automatisation à La Réunion | DIGITA')) }}</title>
     <script>try{var t=localStorage.getItem('digita-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);}}catch(e){}</script>
-    <link rel="icon" type="image/png" href="/assets/images/digita-192.png">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-dark-32.png" data-theme-icon="favicon-{theme}-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/brand/favicon-dark-192.png" data-theme-icon="favicon-{theme}-192.png">
+    <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon-180.png">
     <meta name="theme-color" content="#020617">
     <link rel="manifest" href="/manifest.json">
     
@@ -79,7 +82,7 @@
         "name": "DIGITA",
         "alternateName": "Digita Marketing",
         "url": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}",
-        "logo": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}/assets/images/digita-192.png",
+        "logo": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}/assets/images/brand/logo-light-512.png",
         "description": "Agence IA et automatisation à La Réunion : sites web, marketing digital, automatisation et conseil stratégique pour TPE/PME.",
         "address": {
             "@type": "PostalAddress",
@@ -115,7 +118,7 @@
             "name": "DIGITA",
             "logo": {
                 "@type": "ImageObject",
-                "url": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}/assets/images/digita-192.png"
+                "url": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}/assets/images/brand/logo-light-512.png"
             }
         },
         "datePublished": "{{ coalesce(schemaData['published_at'], coalesce(schemaData['created_at'], '')) }}",
