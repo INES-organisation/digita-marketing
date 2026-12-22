@@ -105,8 +105,17 @@
             // Composants Bootstrap (cartes, formulaires, textes atténués) suivent le même thème
             root.setAttribute('data-bs-theme', next);
             try { localStorage.setItem('digita-theme', next); } catch (e) { /* navigation privée */ }
+            syncThemeIcons();
         });
     });
+    // Icône de l'onglet : logo « fond blanc » en clair, « fond noir » en sombre
+    function syncThemeIcons() {
+        var t = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        document.querySelectorAll('link[data-theme-icon]').forEach(function (l) {
+            l.href = '/assets/images/brand/' + l.getAttribute('data-theme-icon').replace('{theme}', t);
+        });
+    }
+    syncThemeIcons();
 
     // ---------- Newsletter ----------
     document.querySelectorAll('[data-newsletter-form]').forEach(function (form) {
