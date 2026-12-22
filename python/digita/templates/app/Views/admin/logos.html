@@ -1,0 +1,47 @@
+<div class="container-fluid px-4 py-4">
+    <div class="mb-4">
+        <h1 class="h3 mb-1"><i class="bi bi-palette text-primary"></i> Logos du site</h1>
+        <p class="text-muted mb-0">Envoyez un nouveau fichier : il est redimensionné dans toutes les tailles utiles (barre du haut, pied de page, icône de l'onglet, téléphones, e-mails…) et le site l'affiche aussitôt, sans redéploiement ni cache à vider. PNG transparent conseillé, en grand : au moins 1000 px de large pour le lettrage, dans des proportions proches de l'actuel (environ 4 fois plus large que haut, sinon il prend trop de place dans la barre du haut), et au moins 512 px pour l'icône.</p>
+    </div>
+
+    {% if success %}<div class="alert alert-success"><i class="bi bi-check-circle"></i> {{ h(success) }}</div>{% endif %}
+    {% if error %}<div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> {{ h(error) }}</div>{% endif %}
+
+    {% for logo in logos %}
+    <div class="card mb-4" id="{{ logo['key'] }}">
+        <div class="card-header">
+            <strong>{{ h(logo['label']) }}</strong>
+            <div class="small text-muted">{{ h(logo['help']) }}</div>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                {% for v in logo['themes'] %}
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-semibold">{{ h(v['label']) }}</span>
+                        {% if v['custom'] %}<span class="badge bg-primary">Logo envoyé</span>{% else %}<span class="badge bg-secondary">Logo d'origine</span>{% endif %}
+                    </div>
+                    <div class="rounded border d-flex align-items-center justify-content-center p-3 mb-3"
+                         style="height: 150px; background: {{ '#ffffff' if v['theme'] == 'light' else '#020617' }};">
+                        <img src="{{ h(v['url']) }}" alt="{{ h(logo['label']) }} ({{ 'clair' if v['theme'] == 'light' else 'sombre' }})" style="max-height: 110px; max-width: 100%;">
+                    </div>
+                    <form method="post" action="/admin/logos/{{ logo['key'] }}/{{ v['theme'] }}" enctype="multipart/form-data" class="d-flex gap-2">
+                        {{ CsrfMiddleware_field() }}
+                        <input type="file" name="file" accept="image/png,image/webp,image/jpeg" class="form-control form-control-sm" required>
+                        <button type="submit" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-upload"></i> Remplacer</button>
+                    </form>
+                    {% if v['custom'] %}
+                    <form method="post" action="/admin/logos/{{ logo['key'] }}/{{ v['theme'] }}/origine" class="mt-2">
+                        {{ CsrfMiddleware_field() }}
+                        <button type="submit" class="btn btn-link btn-sm p-0 text-muted"><i class="bi bi-arrow-counterclockwise"></i> Revenir au logo d'origine</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <p class="small text-muted mb-0">Non concernés : l'image de partage sur les réseaux sociaux (og-digita.jpg, une bannière composée), les couvertures du blog et les PDF de la boutique, qui gardent le logo avec lequel ils ont été fabriqués, et le header de la page lp48 (Page Builder INES).</p>
+</div>

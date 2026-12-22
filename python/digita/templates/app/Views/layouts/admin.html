@@ -38,7 +38,7 @@
                         </a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {{ ('active' if t(in_array(pageTitle, ['Gestion des articles', 'Nouvel article', "Modifier l'article", 'Gestion des formations', 'Nouvelle formation', 'Modifier la formation', 'Bibliothèque de médias'])) else '') }}" 
+                        <a class="nav-link dropdown-toggle {{ ('active' if t(in_array(pageTitle, ['Gestion des articles', 'Nouvel article', "Modifier l'article", 'Gestion des formations', 'Nouvelle formation', 'Modifier la formation', 'Bibliothèque de médias', 'Logos'])) else '') }}" 
                            href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-pencil-square"></i> Contenu
                         </a>
@@ -57,6 +57,11 @@
                             <li>
                                 <a class="dropdown-item" href="/admin/media">
                                     <i class="bi bi-images text-info"></i> Médias
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/admin/logos">
+                                    <i class="bi bi-palette text-warning"></i> Logos
                                 </a>
                             </li>
                         </ul>

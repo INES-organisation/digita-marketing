@@ -111,8 +111,10 @@
     // Icône de l'onglet : logo « fond blanc » en clair, « fond noir » en sombre
     function syncThemeIcons() {
         var t = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        document.querySelectorAll('link[data-theme-icon]').forEach(function (l) {
-            l.href = '/assets/images/brand/' + l.getAttribute('data-theme-icon').replace('{theme}', t);
+        // Adresses fournies par la page : elles suivent les logos choisis dans l'admin (/admin/logos)
+        document.querySelectorAll('link[data-icon-light]').forEach(function (l) {
+            var href = l.getAttribute('data-icon-' + t);
+            if (href) { l.href = href; }
         });
     }
     syncThemeIcons();
