@@ -1,0 +1,81 @@
+{# Fiche client de l'admin DIGITA (repris de POLYServices). Variables : fiche, c (valeurs du formulaire), errors, base (URL de la fiche),
+   listBase, kinds, events, projects, documents, docKinds, audiences, billingDocs, taxRates, identities, signatures,
+   billingReady, portalUrl, waPortal, csrf, isAdmin, signaturesUrl, card (classe des cartes), listClass. #}
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="{{ card }}" id="facturation">
+            <h2>Devis et factures</h2>
+            {% set billBase = base ~ '/facturation' %}{% set billActions = true %}{% set canPreview = true %}{% set editBase = base ~ '/devis' %}
+            {% include 'includes/partials/billing-docs.html' %}
+            {% if billingReady %}
+            {% set billAction = base ~ '/devis' %}{% set openForm = not billingDocs %}{% set identities = identities if isAdmin else [] %}
+            {% include 'includes/partials/billing-form.html' %}
+            <small class="d-block text-muted mt-2">Signatures et identités : les mêmes que dans INES, synchronisées. <a href="{{ signaturesUrl }}" class="v2-link">Gérer les signatures</a></small>
+            {% else %}<p class="text-muted mb-0">La facturation INES n'est pas configurée sur ce site (INES_API_KEY).</p>{% endif %}
+        </div>
+        <div class="{{ card }}" id="echanges">
+            <h2>Échanges avec {{ h(fiche.name) }}</h2>
+            {% set viewer = 'owner' %}{% set clientName = fiche.name %}{% set ownerName = 'Vous' %}
+            {% include 'includes/partials/fiche-fil.html' %}
+            <form method="POST" action="{{ base }}/message">
+                {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                <textarea name="message" class="form-control mb-2" rows="3" maxlength="3000" placeholder="Votre message" required></textarea>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <select name="to" class="form-select w-auto" aria-label="Destinataire">
+                        <option value="all">Au client : son espace{{ ' + e-mail' if fiche.email else '' }}</option>
+                        <option value="note">Note privée (jamais vue par le client)</option>
+                    </select>
+                    <button class="v2-btn v2-btn-primary"><i class="bi bi-send" aria-hidden="true"></i> Envoyer</button>
+                </div>
+            </form>
+        </div>
+        <div class="{{ card }}" id="documents">
+            <h2>Documents (contrats, devis signés, photos…)</h2>
+            {% set docBase = base ~ '/document' %}{% set canDelete = true %}
+            {% include 'includes/partials/fiche-docs.html' %}
+            <form method="POST" action="{{ base }}/documents" enctype="multipart/form-data">
+                {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4"><select name="kind" class="form-select" aria-label="Type de document">{% for k, v in docKinds.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+                    <div class="col-md-8"><input name="title" class="form-control" maxlength="200" placeholder="Titre (facultatif)" aria-label="Titre du document"></div>
+                </div>
+                <input type="file" name="files" class="form-control mb-2" accept="image/*,application/pdf" multiple required aria-label="Fichiers">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <select name="audience" class="form-select w-auto" aria-label="Visibilité">{% for k, v in audiences.items() %}<option value="{{ k }}">Visible : {{ v }}</option>{% endfor %}</select>
+                    <button class="v2-btn"><i class="bi bi-upload" aria-hidden="true"></i> Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="{{ card }}" id="lien">
+            <h2>Son espace, sans inscription</h2>
+            <p class="mb-2">Le client y voit ses devis et factures, ses documents et vos messages ; il peut signer, déposer des photos et vous écrire.</p>
+            <p class="pa-link mb-2"><a href="{{ h(portalUrl) }}" target="_blank" rel="noopener">{{ h(portalUrl) }}</a></p>
+            <div class="d-flex flex-wrap gap-2">
+                <form method="POST" action="{{ base }}/lien">{% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}<button class="v2-btn"{{ ' disabled' if not fiche.email else '' }}><i class="bi bi-envelope" aria-hidden="true"></i> Envoyer par e-mail</button></form>
+                {% if waPortal %}<a href="{{ h(waPortal) }}" target="_blank" rel="noopener" class="v2-btn"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>{% endif %}
+                <form method="POST" action="{{ base }}/lien" onsubmit="return confirm('Créer un nouveau lien ? L\'ancien ne fonctionnera plus.')">{% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}<input type="hidden" name="renew" value="1"><button class="v2-btn" title="L'ancien lien ne fonctionnera plus"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Nouveau lien</button></form>
+            </div>
+        </div>
+        {% if projects %}<div class="{{ card }}" id="projets">
+            <h2>Projets sur le site</h2>
+            <ul class="ps-docs">{% for pr in projects %}<li><span><a href="/admin/projects/{{ pr.id }}"><strong>{{ h(pr.title) }}</strong></a><br>
+                <small>{{ h(pr.type_label) }} · <span class="ps-aud">{{ h(pr.status_label) }}</span></small></span></li>{% endfor %}</ul>
+        </div>{% endif %}
+        <form class="{{ card }}" method="POST" action="{{ base }}">
+            {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+            <h2>Coordonnées</h2>
+            {% if errors %}<div class="alert alert-danger" role="alert"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+            {% include 'includes/partials/fiche-fields.html' %}
+            <p class="mb-2">{% if fiche.phone %}<a href="tel:{{ h(fiche.phone) }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ h(fiche.phone) }}</a>{% endif %}
+                {% if fiche.email %} · <a href="mailto:{{ h(fiche.email) }}">{{ h(fiche.email) }}</a>{% endif %}
+                {% if fiche.ines_contact_id %} · <span class="ps-aud">synchronisé avec INES</span>{% endif %}</p>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button class="v2-btn v2-btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer</button>
+                <button name="delete" value="1" class="v2-btn" formnovalidate onclick="return confirm('Supprimer cette fiche, ses messages et ses documents ? Les devis et factures restent dans INES.')"><i class="bi bi-trash" aria-hidden="true"></i> Supprimer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<p class="mt-4"><a href="{{ listBase }}" class="v2-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tous les clients</a></p>

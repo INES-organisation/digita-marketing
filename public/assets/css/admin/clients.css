@@ -1,0 +1,154 @@
+/* Fiches clients, devis et factures (22/12/2026) : écrans repris de POLYServices
+   (public/assets/css/admin/dashboard.css de POLYServices, section « écrans métier »). */
+.pa-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.pa-head h1 { font-size: 1.6rem; font-weight: 800; margin: 0; }
+.pa-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; box-shadow: var(--shadow-sm); }
+.pa-card + .pa-card { margin-top: 1rem; }
+.pa-card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; }
+.pa-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.pa-kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; text-decoration: none; color: inherit; display: block; }
+.pa-kpi:hover { border-color: var(--primary); }
+.pa-kpi b { display: block; font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); line-height: 1.1; }
+.pa-kpi span { color: var(--text-secondary); font-size: .85rem; }
+.pa-kpi.is-gold b { color: #9a7a1c; }
+.pa-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.pa-tabs a { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--border); text-decoration: none; color: var(--text-primary); font-size: .85rem; background: #fff; }
+.pa-tabs a.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pa-table { width: 100%; font-size: .9rem; }
+.pa-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); font-weight: 600; }
+.pa-table td, .pa-table th { padding: .6rem .5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.pa-table tr:hover td { background: #f8fafc; }
+.pa-ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; letter-spacing: .03em; }
+.pa-status { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #e2e8f0; color: #334155; white-space: nowrap; }
+.pa-status--nouvelle, .pa-status--candidat { background: #cffafe; color: #155e75; }
+.pa-status--qualifiee, .pa-status--transmise { background: #e0e7ff; color: #3730a3; }
+.pa-status--devis, .pa-status--planifiee { background: #fef3c7; color: #92400e; }
+.pa-status--terminee, .pa-status--valide { background: #d1fae5; color: #065f46; }
+.pa-status--annulee, .pa-status--refuse, .pa-status--suspendu { background: #fee2e2; color: #991b1b; }
+.pa-urgent { color: #b91c1c; font-weight: 700; }
+.pa-timeline { list-style: none; padding: 0; margin: 0; }
+.pa-timeline li { padding: .6rem .8rem; border-left: 3px solid var(--border); margin-bottom: .5rem; background: #f8fafc; border-radius: 0 8px 8px 0; }
+.pa-timeline li.is-client { border-color: var(--primary); background: #ecfeff; }
+.pa-timeline li.is-note { border-color: #c9a227; background: #fefce8; }
+.pa-timeline time { display: block; font-size: .75rem; color: var(--text-secondary); }
+.pa-photos { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pa-photos img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.pa-photo { position: relative; width: 170px; }
+.pa-photo img { width: 170px; height: 120px; }
+.pa-cat { scroll-margin-top: 90px; }
+.pa-cat summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .75rem; font-weight: 700; }
+.pa-cat summary::-webkit-details-marker { display: none; }
+.pa-cat summary .bi { font-size: 1.3rem; color: var(--primary); }
+.pa-cat[open] summary { margin-bottom: 1rem; }
+.pa-item { display: grid; grid-template-columns: 2.2fr 2.4fr .9fr 1fr auto auto auto; gap: .5rem; align-items: center; padding: .5rem 0; border-bottom: 1px dashed var(--border); scroll-margin-top: 90px; }
+.pa-item:target { background: #ecfeff; }
+.pa-item .form-control, .pa-item .form-select { font-size: .85rem; padding: .3rem .5rem; }
+.pa-item.is-off { opacity: .55; }
+@media (max-width: 992px) { .pa-item { grid-template-columns: 1fr 1fr; } }
+.pa-help { font-size: .8rem; color: var(--text-secondary); }
+/* Fiches clients et devis (18/12/2026) : classes des partiels partagés avec le site (billing-docs, dossier-docs). */
+.ps-docs { list-style: none; padding: 0; margin: 0 0 1rem; }
+.ps-docs li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
+.ps-docs li i { font-size: 1.2rem; color: var(--primary); }
+.ps-docs small { color: var(--text-secondary); }
+.ps-aud { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(201, 162, 39, 0.16); color: #7a5f12; }
+.v2-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.8rem; border-radius: 8px; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 600; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
+.v2-btn:hover { background: #ecfeff; color: var(--primary-dark); }
+.v2-btn-primary { background: var(--primary); color: #fff; }
+.v2-btn-primary:hover { background: var(--primary-dark); color: #fff; }
+.v2-link { color: var(--primary); cursor: pointer; font-weight: 600; }
+details > summary.v2-btn { list-style: none; }
+details > summary.v2-btn::-webkit-details-marker { display: none; }
+.pa-fil { list-style: none; padding: 0; margin: 0 0 1rem; max-height: 480px; overflow-y: auto; }
+.pa-fil li { padding: 0.6rem 0.8rem; margin-bottom: 0.5rem; border-radius: 10px; background: var(--light); border: 1px solid var(--border); }
+.pa-fil li.is-client { background: #ecfeff; border-color: #a5f3fc; }
+.pa-fil li.is-note { background: #fffbeb; border-color: #fde68a; }
+.pa-fil time { display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.2rem; }
+.pa-link { word-break: break-all; font-size: 0.85rem; }
+/* Facture totale / d'acompte / de solde (20/12/2026) */
+.ps-choices { display: grid; gap: 0.4rem; }
+.ps-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.55rem 0.75rem; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 10px; cursor: pointer; }
+.ps-choice:has(input:checked) { border-color: #0e7490; background: rgba(14, 116, 144, 0.08); }
+.ps-choice input { margin-top: 0.3rem; }
+.ps-choice small { display: block; opacity: 0.75; }
+.ps-invoice form:not(:has(input[value="acompte"]:checked)) .ps-deposit { display: none; }
+/* ========================================
+   COQUE DE L'ADMIN (20/12/2026) : menu latéral, contenu plus large et plus aéré
+   ======================================== */
+body.pa-shell { background: #f3f6f9; display: flex; min-height: 100vh; }
+/* Tableau de bord */
+.pa-hello { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.pa-hello h1 { font-size: 1.7rem; font-weight: 800; margin: 0; }
+.pa-hello p { margin: .2rem 0 0; color: var(--text-secondary); }
+.pa-todo { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.5rem; }
+.pa-todo a { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: .88rem; box-shadow: var(--shadow-sm); }
+.pa-todo a b { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--primary); color: #fff; font-size: .78rem; }
+.pa-todo a.is-warn b { background: var(--warning); }
+.pa-todo a.is-gold b { background: #c9a227; }
+.pa-todo a:hover { border-color: var(--primary); }
+.pa-todo .pa-todo__ok { color: var(--success); font-weight: 600; }
+.pa-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+@media (max-width: 1199.98px) { .pa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .pa-stats { grid-template-columns: 1fr; } }
+.pa-stat { display: flex; gap: .9rem; align-items: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.2rem; text-decoration: none; color: inherit; box-shadow: var(--shadow-sm); transition: border-color .15s, transform .15s; }
+.pa-stat:hover { border-color: var(--primary); transform: translateY(-1px); }
+.pa-stat__icon { flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem; background: #ecfeff; color: var(--primary); }
+.pa-stat__icon.is-gold { background: #fdf6e3; color: #9a7a1c; }
+.pa-stat__icon.is-green { background: #ecfdf5; color: #047857; }
+.pa-stat__icon.is-violet { background: #f5f3ff; color: #6d28d9; }
+.pa-stat__label { font-size: .8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.pa-stat__value { font-size: 1.55rem; font-weight: 800; line-height: 1.15; color: var(--text-primary); }
+.pa-stat__sub { font-size: .82rem; color: var(--text-secondary); }
+.pa-card__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }
+.pa-card__head h2 { margin: 0; }
+.pa-card__head a { font-size: .85rem; font-weight: 600; text-decoration: none; }
+.pa-mini { list-style: none; margin: 0; padding: 0; }
+.pa-mini li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.pa-mini li:last-child { border-bottom: 0; padding-bottom: 0; }
+.pa-mini small { display: block; color: var(--text-secondary); }
+.pa-mini .pa-amount { font-weight: 700; white-space: nowrap; text-align: right; }
+.pa-status--envoye, .pa-status--envoyee { background: #e0f2fe; color: #075985; }
+.pa-status--accepte, .pa-status--payee { background: #dcfce7; color: #166534; }
+.pa-status--brouillon { background: #f1f5f9; color: #475569; }
+.pa-status--en_retard, .pa-status--refuse { background: #fee2e2; color: #991b1b; }
+.ps-deposit:has(option[value="percent"]:checked) .ps-dep-amount, .ps-deposit:has(option[value="amount"]:checked) .ps-dep-percent { display: none; }
+/* Éditeur de devis (20/12/2026) */
+.ps-lines { width: 100%; border-collapse: separate; border-spacing: 0 .35rem; }
+.ps-lines th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .7; font-weight: 700; padding: 0 .25rem; }
+.ps-lines td { padding: 0 .25rem; vertical-align: top; }
+.ps-lines td:first-child { min-width: 220px; width: 50%; }
+.ps-lines .num { text-align: right; }
+.ps-lines input.num { min-width: 58px; max-width: 110px; }
+.ps-lines td:nth-child(2) input { max-width: 70px; }
+.ps-lines textarea { resize: none; overflow: hidden; min-height: 31px; }
+.ps-line-total { white-space: nowrap; font-weight: 600; padding-top: .35rem !important; }
+.ps-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: flex-end; padding: .75rem 1rem; border-radius: 10px; background: rgba(14, 116, 144, .08); }
+.ps-totals strong { margin-left: .35rem; }
+.ps-editor__preview { position: sticky; top: 1rem; }
+.ps-editor__preview iframe { width: 100%; height: 78vh; min-height: 520px; border: 1px solid rgba(100, 116, 139, .3); border-radius: 10px; background: #e2e8f0; }
+.ps-editor fieldset[disabled] { opacity: .75; }
+/* Aperçu des signatures d e-mail (20/12/2026) */
+.ps-sigprev__bar { display: flex; align-items: center; gap: .3rem; padding: .4rem .7rem; background: #e2e8f0; border-radius: 10px 10px 0 0; }
+.ps-sigprev__bar span { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+.ps-sigprev__bar small { margin-left: auto; font-size: .7rem; color: #64748b; }
+.ps-sigprev__mail { background: #fff; color: #111827; border: 1px solid #e2e8f0; border-top: 0; border-radius: 0 0 10px 10px; padding: 1.1rem 1.2rem; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; }
+.ps-sigprev__logo { display: block; max-height: 52px; max-width: 180px; margin-bottom: 1rem; }
+.ps-sigprev__brand { font-size: 19px; font-weight: 700; margin-bottom: 1rem; }
+.ps-sigprev__text { margin: 0 0 .5rem; }
+.ps-sigprev__ghost { color: #6b7280; }
+.ps-sigprev__cta { display: inline-block; color: #fff; padding: .5rem 1.1rem; border-radius: 8px; font-weight: 600; margin: .4rem 0 .2rem; }
+.ps-sigprev__sig { display: flex; align-items: center; margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid #e5e7eb; }
+.ps-sigprev__photo { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; margin-right: 14px; display: flex; align-items: center; justify-content: center; }
+.ps-sigprev__photo img { width: 100%; height: 100%; object-fit: cover; }
+.ps-sigprev__photo.is-empty { border: 1px dashed #cbd5e1; color: #94a3b8; font-size: 1.4rem; }
+.ps-sigprev__name { font-weight: 600; }
+.ps-sigprev__sub { color: #6b7280; font-size: 13px; }
+.ps-sigprev__foot { margin-top: .9rem; color: #9ca3af; font-size: 12px; }
+.ps-idents { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.ps-idents li { display: grid; grid-template-columns: 96px 1fr; gap: .4rem .8rem; align-items: center; padding-bottom: .9rem; border-bottom: 1px solid rgba(100, 116, 139, .2); }
+.ps-idents li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ps-idents__logo { width: 96px; height: 56px; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.ps-idents__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ps-idents__logo span { font-size: .7rem; color: #94a3b8; text-align: center; }
+.ps-idents__form { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ps-idents__form input { flex: 1 1 100%; }

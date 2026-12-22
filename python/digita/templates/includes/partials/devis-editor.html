@@ -1,0 +1,90 @@
+{# Éditeur de devis (admin et pro). Variables : fiche, doc, devis (valeurs), status, statusLabel, locked, identities,
+   taxRates, error, csrf, editUrl, back, card. #}
+<div class="ps-editor" data-preview="{{ editUrl }}/apercu" data-saved="{{ back|replace('#facturation', '') }}/facturation/{{ doc.id }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <p class="mb-0"><a href="{{ back }}" class="v2-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ h(fiche.name) }}</a>
+            · <span class="ps-aud">{{ statusLabel }}</span></p>
+        <a href="{{ back|replace('#facturation', '') }}/facturation/{{ doc.id }}" target="_blank" rel="noopener" class="v2-btn btn-sm"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF enregistré</a>
+    </div>
+    {% if error %}<div class="alert alert-danger" role="alert">{{ h(error) }}</div>{% endif %}
+    {% if locked %}<div class="alert alert-warning" role="status">Ce devis est {{ statusLabel|lower }} : il ne se modifie plus. Depuis la fiche, « Révision » en crée une copie modifiable.</div>{% endif %}
+    {% if status in ('envoye', 'expire') %}<div class="alert alert-info" role="status">Ce devis a déjà été envoyé : après modification, renvoyez-le pour que le client voie la nouvelle version.</div>{% endif %}
+    <div class="row g-4">
+        <div class="col-xxl-7 col-xl-12">
+            <form method="POST" action="{{ editUrl }}" class="{{ card }} ps-editor__form" id="devis-form">
+                {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                <fieldset{{ ' disabled' if locked else '' }}>
+                <h2>Client</h2>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6"><label class="form-label small mb-0" for="dv-client">Nom</label><input id="dv-client" name="client" class="form-control" maxlength="200" value="{{ h(devis.client) }}"></div>
+                    <div class="col-md-6"><label class="form-label small mb-0" for="dv-email">E-mail</label><input id="dv-email" name="client_email" type="email" class="form-control" maxlength="255" value="{{ h(devis.client_email) }}"></div>
+                    <div class="col-md-6"><label class="form-label small mb-0" for="dv-phone">Téléphone</label><input id="dv-phone" name="client_phone" type="tel" class="form-control" maxlength="40" value="{{ h(devis.client_phone) }}"></div>
+                    <div class="col-md-6"><label class="form-label small mb-0" for="dv-address">Adresse de facturation</label><input id="dv-address" name="client_address" class="form-control" maxlength="300" value="{{ h(devis.client_address) }}"></div>
+                </div>
+                <h2>Devis</h2>
+                <label class="form-label small mb-0" for="dv-titre">Objet</label>
+                <input id="dv-titre" name="titre" class="form-control mb-3" maxlength="200" value="{{ h(devis.titre) }}">
+                <div class="table-responsive">
+                <table class="ps-lines">
+                    <thead><tr><th>Désignation</th><th class="num">Qté</th><th class="num">Prix HT</th><th class="num">TVA %</th><th class="num">Total HT</th><th><span class="visually-hidden">Supprimer</span></th></tr></thead>
+                    <tbody id="dv-lines">
+                    {% for l in devis.lines %}
+                    <tr>
+                        <td><textarea name="lines[label][]" class="form-control form-control-sm" rows="1" maxlength="500" aria-label="Désignation">{{ h(l.label) }}</textarea></td>
+                        <td><input name="lines[qty][]" class="form-control form-control-sm num" inputmode="decimal" value="{{ l.qty }}" aria-label="Quantité"></td>
+                        <td><input name="lines[price][]" class="form-control form-control-sm num" inputmode="decimal" value="{{ l.price }}" aria-label="Prix unitaire HT"></td>
+                        <td><input name="lines[tva][]" class="form-control form-control-sm num" inputmode="decimal" value="{{ l.tva if l.tva is not none else '' }}" placeholder="—" title="Vide : TVA par défaut du devis" aria-label="TVA de la ligne"></td>
+                        <td class="num ps-line-total">—</td>
+                        <td><button type="button" class="v2-btn btn-sm ps-line-del" aria-label="Supprimer la ligne"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <button type="button" class="v2-btn btn-sm mt-2" id="dv-add"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter une ligne</button>
+                <div class="row g-2 mt-3">
+                    <div class="col-sm-4"><label class="form-label small mb-0" for="dv-tax">TVA par défaut (%)</label>
+                        <input id="dv-tax" name="tax_rate" class="form-control" inputmode="decimal" list="dv-tax-list" value="{{ devis.tax_rate }}">
+                        <datalist id="dv-tax-list">{% for k, v in taxRates.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</datalist></div>
+                    <div class="col-sm-4"><label class="form-label small mb-0" for="dv-validite">Validité (jours)</label><input id="dv-validite" name="validite" class="form-control" inputmode="numeric" value="{{ devis.validite }}"></div>
+                    <div class="col-sm-4"><label class="form-label small mb-0" for="dv-dmode">Remise</label>
+                        <div class="input-group"><select id="dv-dmode" name="discount_mode" class="form-select" aria-label="Type de remise">
+                            <option value="">Aucune</option><option value="percent"{{ ' selected' if devis.discount_mode == 'percent' else '' }}>%</option><option value="amount"{{ ' selected' if devis.discount_mode == 'amount' else '' }}>€ HT</option></select>
+                            <input name="discount_value" class="form-control" inputmode="decimal" value="{{ devis.discount_value }}" aria-label="Valeur de la remise"></div></div>
+                    {% if identities %}
+                    <div class="col-12"><label class="form-label small mb-0" for="dv-identity">Identité de facturation (logo, raison sociale, mentions)</label>
+                        <select id="dv-identity" name="identity_id" class="form-select"><option value="">Identité principale</option>{% for i in identities %}<option value="{{ i.id }}"{{ ' selected' if devis.identity_id == i.id else '' }}>{{ h(i.name) }}{% if i.legal_name and i.legal_name != i.name %} · {{ h(i.legal_name) }}{% endif %}</option>{% endfor %}</select></div>
+                    {% endif %}
+                    <div class="col-12"><label class="form-label small mb-0" for="dv-notes">Mentions complémentaires (en bas du devis)</label>
+                        <textarea id="dv-notes" name="notes" class="form-control" rows="3" maxlength="3000" placeholder="Conditions, délais, acompte demandé, garantie…">{{ h(devis.notes) }}</textarea></div>
+                </div>
+                <div class="ps-totals mt-3" aria-live="polite">
+                    <span>Total HT <strong id="dv-ht">—</strong></span><span>TVA <strong id="dv-tva">—</strong></span><span>Total TTC <strong id="dv-ttc">—</strong></span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button class="v2-btn v2-btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer</button>
+                    <button class="v2-btn" name="then" value="stay"><i class="bi bi-floppy" aria-hidden="true"></i> Enregistrer et continuer</button>
+                    <a href="{{ back }}" class="v2-btn">Annuler</a>
+                </div>
+                </fieldset>
+            </form>
+        </div>
+        <div class="col-xxl-5 col-xl-12">
+            <div class="{{ card }} ps-editor__preview">
+                <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="mb-0">Aperçu en direct</h2><small class="text-muted" id="dv-preview-state"></small></div>
+                <iframe id="dv-preview" title="Aperçu PDF du devis"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<template id="dv-line-tpl">
+    <tr>
+        <td><textarea name="lines[label][]" class="form-control form-control-sm" rows="1" maxlength="500" aria-label="Désignation"></textarea></td>
+        <td><input name="lines[qty][]" class="form-control form-control-sm num" inputmode="decimal" value="1" aria-label="Quantité"></td>
+        <td><input name="lines[price][]" class="form-control form-control-sm num" inputmode="decimal" aria-label="Prix unitaire HT"></td>
+        <td><input name="lines[tva][]" class="form-control form-control-sm num" inputmode="decimal" placeholder="—" title="Vide : TVA par défaut du devis" aria-label="TVA de la ligne"></td>
+        <td class="num ps-line-total">—</td>
+        <td><button type="button" class="v2-btn btn-sm ps-line-del" aria-label="Supprimer la ligne"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td>
+    </tr>
+</template>
+<script src="/assets/js/devis-editor.js?v={{ asset_v }}" defer></script>

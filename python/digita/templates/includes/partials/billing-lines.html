@@ -1,0 +1,21 @@
+{# Champs d'un devis (sans <form>) : lignes HT, TVA, validité, et pour l'admin l'identité de facturation INES.
+   Variables : taxRates, identities (facultatif). #}
+<input name="title" class="form-control mb-2" maxlength="200" placeholder="Objet (facultatif), par exemple : réfection de la toiture">
+<div class="ps-table">
+{% for i in range(6) %}
+<div class="row g-1 mb-1">
+    <div class="col-7"><input name="lines[label][]" class="form-control form-control-sm" maxlength="300" placeholder="Désignation" aria-label="Désignation ligne {{ i + 1 }}"></div>
+    <div class="col-2"><input name="lines[qty][]" class="form-control form-control-sm" inputmode="decimal" value="1" aria-label="Quantité ligne {{ i + 1 }}"></div>
+    <div class="col-3"><input name="lines[price][]" class="form-control form-control-sm" inputmode="decimal" placeholder="Prix HT" aria-label="Prix unitaire HT ligne {{ i + 1 }}"></div>
+</div>
+{% endfor %}
+</div>
+<div class="row g-2 my-2">
+    <div class="col-sm-8"><select name="tax_rate" class="form-select" aria-label="TVA">{% for k, v in taxRates.items() %}<option value="{{ k }}">TVA {{ v }}</option>{% endfor %}</select></div>
+    <div class="col-sm-4"><input name="validity" class="form-control" inputmode="numeric" value="30" aria-label="Validité en jours" title="Validité (jours)"></div>
+    {% if identities is defined and identities %}
+    <div class="col-12"><label class="form-label small mb-0">Identité de facturation (en-tête, mentions et numérotation du PDF)</label>
+        <select name="identity_id" class="form-select">{% for i in identities %}<option value="{{ i.id }}"{{ ' selected' if i.name == 'DIGITA' else '' }}>{{ h(i.name) }}{% if i.legal_name and i.legal_name != i.name %} · {{ h(i.legal_name) }}{% endif %}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div class="col-12"><textarea name="notes" class="form-control" rows="2" maxlength="2000" placeholder="Conditions ou remarque sur le devis (facultatif)"></textarea></div>
+</div>

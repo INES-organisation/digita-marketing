@@ -1,0 +1,15 @@
+{# Documents d'une fiche. Variables : documents, docBase (URL sans /<id>), canDelete (bool), csrf (bool). #}
+{% if documents %}
+<ul class="ps-docs">
+    {% for d in documents %}
+    <li><i class="bi {{ 'bi-file-earmark-pdf' if d.is_pdf else 'bi-image' }}" aria-hidden="true"></i>
+        <div class="flex-grow-1"><a href="{{ docBase }}/{{ d.id }}" target="_blank" rel="noopener">{{ h(d.title) }}</a><br>
+            <small>{{ d.kind_label }} · {{ {'client': 'client', 'pro': 'pro', 'admin': 'DIGITA', 'system': 'INES'}.get(d.uploaded_by, d.uploaded_by) }} · {{ date('d/m/Y', strtotime(d.created_at)) }}{% if d.audience != 'all' %} · <span class="ps-aud">{{ d.audience_label }}</span>{% endif %}</small></div>
+        <a href="{{ docBase }}/{{ d.id }}?telecharger=1" class="v2-link" title="Télécharger" aria-label="Télécharger {{ h(d.title) }}"><i class="bi bi-download" aria-hidden="true"></i></a>
+        {% if canDelete is defined and canDelete %}<form method="POST" action="{{ docBase }}/{{ d.id }}/supprimer" onsubmit="return confirm('Supprimer ce document ?')">{% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}<button class="v2-btn btn-sm" title="Supprimer" aria-label="Supprimer {{ h(d.title) }}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Aucun document pour l'instant.</p>
+{% endif %}

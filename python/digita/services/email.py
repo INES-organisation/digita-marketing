@@ -188,3 +188,33 @@ def order_confirmation_template(order_id):
                + p("Votre facture est disponible dans votre espace commandes.")
                + p("Merci pour votre confiance !") + signature())
     return layout("Commande confirmée", content, "Votre formation est accessible dès maintenant.")
+
+
+# ---------------------------------------------------------------- fiches clients (22/12/2026, repris de POLYServices)
+def send_fiche_message(fiche, sender, body, url):
+    """Message de l'admin au client d'une fiche, avec le lien de son espace (sans inscription)."""
+    content = (p(f"Bonjour {php.h(fiche['name'])},")
+               + p(f"{php.h(sender)} vous a écrit :")
+               + box(php.nl2br(php.h(body)), accent=True)
+               + button("Voir mon espace et répondre", url)
+               + p("Ce lien vous est personnel : il ouvre votre espace sans mot de passe. Ne le transférez pas.")
+               + signature())
+    return send(fiche["email"], f"Message de {sender}", layout("Nouveau message", content, body[:120]),
+                template="fiche-message")
+
+
+def send_portal_link(fiche, sender, url):
+    content = (p(f"Bonjour {php.h(fiche['name'])},")
+               + p(f"Voici le lien de votre espace {php.h(sender)} : vous y retrouvez vos devis et factures, vos documents "
+                   "et nos échanges. Vous pouvez y signer un devis, déposer des fichiers (contrats, logos, photos…) et nous écrire.")
+               + button("Ouvrir mon espace", url)
+               + p("Ce lien vous est personnel : il ouvre votre espace sans mot de passe. Ne le transférez pas.")
+               + signature())
+    return send(fiche["email"], f"Votre espace {sender}", layout("Votre espace", content, "Devis, documents et messages."),
+                template="fiche-lien")
+
+
+def send_owner_notice(to, subject, text, url, body=""):
+    """À l'admin : message du client, document déposé, devis signé…"""
+    content = p(php.h(text)) + (box(php.nl2br(php.h(body)), accent=True) if body else "") + button("Ouvrir la fiche", url)
+    return send(to, subject, layout(subject, content, (body or text)[:120]), template="fiche-notice")

@@ -18,6 +18,8 @@ services:
       # Fichiers envoyés par les clients (pièces jointes de projets…) : conservés entre deux images.
       # Au premier déploiement, y copier le dossier public/uploads de l'hébergement OVH.
       - digita-uploads:/app/public/uploads
+      # Documents des fiches clients (contrats, photos, PDF) : privés, jamais servis en direct.
+      - digita-storage:/app/storage
     networks:
       - ines
     restart: unless-stopped
@@ -30,6 +32,7 @@ services:
 
 volumes:
   digita-uploads:
+  digita-storage:
 
 networks:
   ines:

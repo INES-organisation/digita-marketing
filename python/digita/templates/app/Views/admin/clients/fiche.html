@@ -1,0 +1,7 @@
+<div class="container-fluid px-4 py-4">
+    <div class="pa-head"><h1>{{ h(fiche.name) }}{% if fiche.company %} · {{ h(fiche.company) }}{% endif %}</h1>
+        <span class="pa-status">{{ kinds[fiche.kind] }}</span></div>
+    {% include 'app/Views/admin/clients/_flash.html' %}
+    {% set card = 'pa-card' %}{% set listClass = 'pa-fil' %}
+    {% include 'includes/partials/fiche-body.html' %}
+</div>

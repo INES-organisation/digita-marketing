@@ -1,0 +1,69 @@
+<section class="pg-hero">
+    <div class="container-fluid">
+        <p class="v2-badge"><span class="v2-dot"></span>{{ h(issuer) }}</p>
+        <h1>{{ doc.kind_label }} {{ h(doc.number) }}{% if doc.title %} · {{ h(doc.title) }}{% endif %}</h1>
+        <p class="pg-lead"><span class="ps-aud">{{ statusLabel }}</span> · {{ number_format(doc.amount_ht, 2, ',', ' ') }} € HT · <strong>{{ number_format(doc.amount_ttc, 2, ',', ' ') }} € TTC</strong>
+            {% if public and public.dateExpiration and status == 'envoye' %} · valable jusqu'au {{ date('d/m/Y', strtotime(public.dateExpiration)) }}{% endif %}</p>
+    </div>
+</section>
+<section class="v2-section">
+    <div class="container-fluid v2-container">
+        {% if flash %}<div class="alert {{ 'alert-success' if flash.ok else 'alert-danger' }}" role="status">{{ h(flash.message) }}</div>{% endif %}
+        {% if error %}<div class="alert alert-warning" role="status">{{ h(error) }}</div>{% endif %}
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <div class="pf-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="mb-0">Le document</h2>
+                        <a href="/document/{{ token }}/pdf" class="v2-btn v2-btn-ghost" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ouvrir le PDF</a>
+                    </div>
+                    {% if public and public['items'] %}
+                    <table class="ps-table"><thead><tr><th>Désignation</th><th>Qté</th><th>Prix HT</th><th>Total HT</th></tr></thead><tbody>
+                        {% for it in public['items'] %}<tr><td>{{ h(it.designation or it.description or '') }}</td><td>{{ number_format(it.quantite or it.quantity or 0, 2, ',', ' ') }}</td>
+                            <td>{{ number_format(it.prixUnitaire or it.unitPrice or 0, 2, ',', ' ') }} €</td><td>{{ number_format(it.total or 0, 2, ',', ' ') }} €</td></tr>{% endfor %}
+                    </tbody></table>
+                    {% endif %}
+                    <object data="/document/{{ token }}/pdf" type="application/pdf" class="w-100 mt-3" style="height:70vh;border-radius:10px" aria-label="Aperçu du PDF">
+                        <p><a href="/document/{{ token }}/pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></p>
+                    </object>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="pf-card mb-4" id="decision">
+                    {% if canSign %}
+                    <h2>Votre réponse</h2>
+                    <form method="POST" action="/document/{{ token }}/decision" class="mb-4">
+                        {{ CsrfMiddleware_field() }}
+                        <input type="hidden" name="decision" value="accepter">
+                        <label for="d-name" class="form-label">Vos nom et prénom</label>
+                        <input id="d-name" name="name" class="form-control mb-2" maxlength="200" required autocomplete="name">
+                        <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="agree" value="1" required>
+                            Bon pour accord : j'accepte ce devis ({{ number_format(doc.amount_ttc, 2, ',', ' ') }} € TTC) et ses conditions.</label>
+                        <button class="v2-btn v2-btn-primary w-100"><i class="bi bi-pen" aria-hidden="true"></i> Signer le devis</button>
+                        <small class="d-block text-muted mt-2">Votre nom, la date et votre adresse IP sont enregistrés comme preuve de votre accord.</small>
+                    </form>
+                    <details><summary class="v2-link">Refuser ce devis</summary>
+                        <form method="POST" action="/document/{{ token }}/decision" class="mt-2">
+                            {{ CsrfMiddleware_field() }}
+                            <input type="hidden" name="decision" value="refuser">
+                            <textarea name="reason" class="form-control mb-2" rows="2" maxlength="1000" placeholder="Motif (facultatif)"></textarea>
+                            <button class="v2-btn v2-btn-ghost">Refuser le devis</button>
+                        </form>
+                    </details>
+                    {% elif status == 'accepte' %}
+                    <h2>Devis accepté</h2>
+                    <p class="mb-0">Signé{% if public and public.signataire %} par {{ h(public.signataire) }}{% endif %}{% if public and public.dateAcceptation %} le {{ date('d/m/Y', strtotime(public.dateAcceptation)) }}{% endif %}. Merci !</p>
+                    {% elif status == 'refuse' %}
+                    <h2>Devis refusé</h2><p class="mb-0">Votre réponse est enregistrée. Une question ? Écrivez-nous depuis votre espace.</p>
+                    {% elif status == 'expire' %}
+                    <h2>Devis expiré</h2><p class="mb-0">Ce devis n'est plus valable : demandez-en une mise à jour depuis votre espace ou par téléphone.</p>
+                    {% else %}
+                    <h2>{{ statusLabel }}</h2><p class="mb-0">Téléchargez le PDF pour vos archives.</p>
+                    {% endif %}
+                </div>
+                {% if space %}<div class="pf-card"><h2>Votre espace</h2><p>Retrouvez tous vos documents, envoyez des photos et écrivez-nous.</p>
+                    <a href="{{ space }}" class="v2-btn v2-btn-ghost"><i class="bi bi-person-circle" aria-hidden="true"></i> Ouvrir mon espace</a></div>{% endif %}
+            </div>
+        </div>
+    </div>
+</section>

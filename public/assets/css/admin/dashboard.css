@@ -54,10 +54,10 @@ body {
 .navbar-dark .nav-link {
     color: rgba(255, 255, 255, 0.85) !important;
     font-weight: 500;
-    padding: 0.5rem 1rem !important;
+    padding: 0.5rem 0.7rem !important; /* 22/12/2026 : menu « Clients » ajouté, tient en 1400 px */
     border-radius: 8px;
     transition: all 0.3s ease;
-    margin: 0 0.25rem;
+    margin: 0 0.1rem;
 }
 
 .navbar-dark .nav-link:hover,
