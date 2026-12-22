@@ -1,6 +1,6 @@
 # Suivi des formations
 
-État au 9 novembre 2026. Le plan (types, pilote, étapes) se trouve dans le Claude Doc « Plan de contenu :
+État au 22 décembre 2026. Le plan (types, pilote, étapes) se trouve dans le Claude Doc « Plan de contenu :
 articles d'origine et formations ». Ce fichier décrit les décisions prises et la façon de produire une formation.
 
 ## Situation actuelle
@@ -65,7 +65,8 @@ un outil de test de vitesse), intégrés ensuite dans la composition.
 - Pas de Qualiopi : la formation n'est pas finançable par le CPF ou les OPCO, il ne faut pas le laisser
   entendre.
 - Consentement exprès pour le contenu numérique livré immédiatement (renonciation au droit de rétractation,
-  recommandation n° 6) et mise à jour des CGV.
+  recommandation n° 6) : case obligatoire sur la page d'achat INES (22 décembre 2026). Reste la mise à jour
+  des CGV.
 - Éditeur de leçons dans l'admin (recommandation n° 17), ou import des leçons par migration SQL en attendant.
 
 ## Prochaines étapes
@@ -164,8 +165,8 @@ DGT-Système. La boutique garde la redirection vers MultiProShop.
   programme, contenu, avertissement, public). Une seule route par entrée (`/formations/<id>`) et un seul
   gabarit (`formations/ines-content.html`). Les deux restent **masquées** (`visible: False`) : on passe
   `visible` à `True` quand la formation est en vente dans INES et que son lien est confirmé.
-- **Lien Google** : `https://ines.weballone.com/formation/etre-trouve-sur-google` est provisoire, à
-  confirmer quand le workspace sera créé dans INES.
+- **Lien Google** : `https://ines.weballone.com/checkout/etre-trouve-sur-google` (page d'achat du
+  workspace INES `etre-trouve-sur-google`, 22 décembre 2026).
 - **Quiz** : `docs/formations/google-30-jours/quiz.json`, 45 questions (3 par leçon, choix unique,
   3 options, explication), seuil de réussite 70 %. Tiré uniquement des textes des leçons.
 
@@ -176,13 +177,21 @@ DGT-Système. La boutique garde la redirection vers MultiProShop.
 - Vidéos rendues : leçons 2, 3, 10, 12, 13 et 15 (voir « Leçons produites »).
 - Quiz des 15 leçons, prix et fiche DIGITA (masquée).
 
+### Fait le 22 décembre 2026
+
+- Nouveaux logos DIGITA (NEWx) : les 15 leçons rendues à nouveau (27 min 48 au total, −16 LUFS), sous-titres
+  contrôlés. Leçon 6 scène 4 : voix régénérée, « faïence » et « devis gratuits » sont entendus par la
+  retranscription sans indication.
+- Kit en PDF A4 avec le lettrage DIGITA fond blanc : un PDF par outil et un kit complet de 12 pages
+  (`~/Desktop/formation-google-INES/kit/`, script `moteur/build_kit_pdfs.py`). Les nombres qui sont des
+  conseils sont présentés comme tels (« environ », « par exemple »).
+- Cursus pour l'élève (`moteur/prepare_ines.py`) : transcription de la vidéo, fiche action et sources en
+  liens vers le blog, sans les indications de tournage.
+- Fiche DIGITA `/formations/etre-trouve-sur-google` visible, avec achat sur la page INES
+  `/checkout/etre-trouve-sur-google`. DGT-Système reste masquée.
+
 ### Reste à faire
 
-- Nouveaux logos officiels (Anthony), puis nouveau rendu des vidéos (pas besoin de tout refaire : seules
-  les scènes avec logo changent).
-- Leçons 1, 4 à 9, 11 et 14 : scènes et voix préparées sans rendu en attendant les logos ; captures
-  D3 à D10 par Anthony.
-- Kit en PDF, page de vente dans INES, paiement 149 € (Stripe d'INES), chargement dans le workspace.
-- Côté INES : ce qui manque pour héberger une deuxième formation (programme par workspace au lieu du
-  programme DGT figé, préfixe vidéo par formation, quiz importables). Suivi complet dans le doc dédié
-  du dépôt INES.
+- Captures D3 à D10 par Anthony (les leçons sortent avec des schémas en attendant).
+- CGV : la page d'achat INES demande le consentement à l'accès immédiat ; les CGV de DIGITA doivent
+  mentionner la vente des formations sur INES (à relire par Anthony).

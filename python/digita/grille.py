@@ -150,15 +150,16 @@ def price_label(level):
 
 
 # Formations vendues sur INES (achat et suivi dans l'espace INES ; DIGITA ne montre qu'une fiche,
-# servie à /formations/<id>). « visible » reste False tant que la formation n'est pas prête dans INES :
+# servie à /formations/<id>). « visible » reste False tant que la formation n'est pas prête dans INES
+# (Google : en vente depuis le 22/12/2026 ; DGT-Système : page INES encore à corriger) :
 # voir docs/SUIVI_FORMATIONS.md. Aucun chiffre de résultat dans ces textes.
 FORMATIONS_INES = [
     {"id": "etre-trouve-sur-google",
      "title": "Être trouvé sur Google en 30 jours",
      "price": 149,
      "price_note": "Paiement unique, sur INES",
-     "url": "https://ines.weballone.com/formation/etre-trouve-sur-google",  # à confirmer à la création dans INES
-     "visible": False,
+     "url": "https://ines.weballone.com/checkout/etre-trouve-sur-google",  # workspace INES etre-trouve-sur-google
+     "visible": True,
      "card": "Fiche Google, avis, site et suivi : une action simple par leçon, pendant quatre semaines.",
      "lead": "Quinze leçons courtes, une action concrète à chaque fois, pour que vos clients vous trouvent "
              "quand ils cherchent votre métier près de chez eux. La leçon 1 est offerte.",

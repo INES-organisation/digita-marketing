@@ -437,7 +437,11 @@ def test_ines_formation_fiches_are_hidden_until_ready_then_link_to_ines(monkeypa
     for name, value in (("count", 0), ("available_ids", set()), ("get_all_published", []), ("get_popular", []),
                         ("get_categories", [])):
         monkeypatch.setattr(Formation, name, lambda *a, v=value: v)
+    google = grille.FORMATIONS_INES_BY_ID["etre-trouve-sur-google"]
+    assert google["visible"] and google["url"] == "https://ines.weballone.com/checkout/etre-trouve-sur-google"
+    assert not grille.FORMATIONS_INES_BY_ID["dgt-systeme"]["visible"]  # page INES DGT pas encore corrigée
     for f in grille.FORMATIONS_INES:
+        monkeypatch.setitem(f, "visible", False)
         path = "/formations/" + f["id"]
         r = _client().get(path, follow_redirects=False)
         assert r.status_code == 301 and r.headers["location"].endswith("/formations")
