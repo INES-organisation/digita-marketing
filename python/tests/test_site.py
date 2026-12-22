@@ -327,7 +327,7 @@ def test_old_shop_and_solution_addresses_are_moved_permanently():
                      ("/boutique/categorie/outils", "/outils"), ("/boutique/categorie/services", "/services"),
                      ("/boutique/categorie/templates", "/solutions"), ("/boutique/pack-formation-marketing", "/formations"),
                      ("/boutique/template-ecommerce", "/solutions"), ("/boutique/search?q=seo", "/formations/search?q=seo"),
-                     ("/favicon.ico", "/assets/images/digita.png")]:
+                     ("/favicon.ico", "/assets/images/brand/favicon.ico")]:
         r = c.get(old, follow_redirects=False)
         assert (r.status_code, r.headers["location"]) == (301, new), old
     from digita import boutique
@@ -500,3 +500,19 @@ def test_diagnostic_refuses_scripts_and_bots(monkeypatch):
     assert leads_sent == [] and mails == []
     assert c.post("/api/audit-request", data={**base, "_csrf_token": token}).json()["success"] is True
     assert len(leads_sent) == 1 and len(mails) == 1
+
+
+def test_brand_logos_follow_theme_and_icons_exist():
+    # Nouveaux logos (NEWx, déc. 2026) : « fond blanc » en thème clair, « fond noir » en thème sombre.
+    import json
+
+    html = _client().get("/services").text
+    for theme in ("light", "dark"):
+        assert f"/assets/images/brand/lettrage-{theme}.webp" in html
+        assert f'data-theme-icon="favicon-{{theme}}-32.png"' in html
+    assert "logo-480" not in html
+    manifest = json.loads((PUBLIC / "manifest.json").read_text())
+    for icon in manifest["icons"]:
+        assert (PUBLIC / icon["src"].lstrip("/")).is_file(), icon["src"]
+    for name in ("favicon.ico", "apple-touch-icon-180.png", "lettrage-light@2x.webp", "lettrage-dark@2x.webp"):
+        assert (PUBLIC / "assets/images/brand" / name).is_file(), name

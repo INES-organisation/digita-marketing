@@ -223,11 +223,10 @@
     color: #ffffff !important;
 }
 
-/* Logo : version sombre du logo doré sur fond clair */
-[data-theme="light"] .sidebar-logo img,
-[data-theme="light"] .topbar-logo img,
-[data-theme="light"] .footer-premium img {
-    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
+/* Logo : « fond blanc » en thème clair, « fond noir » en thème sombre (images doublées dans le HTML) */
+[data-theme="light"] .logo-on-dark,
+[data-theme="dark"] .logo-on-light {
+    display: none !important;
 }
 
 /* ---------- Chatbot ---------- */

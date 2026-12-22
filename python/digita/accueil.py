@@ -34,7 +34,7 @@ def structured_data():
                 "name": "DIGITA",
                 "alternateName": "Digita Marketing",
                 "url": "https://digita.buzz/",
-                "logo": "https://digita.buzz/assets/images/digita-192.png",
+                "logo": "https://digita.buzz/assets/images/brand/logo-light-512.png",
                 "image": "https://digita.buzz/assets/images/og-digita.jpg",
                 "description": "Agence IA et automatisation à La Réunion : sites web, réseaux sociaux, publicité, "
                                "automatisations et assistants IA pour TPE et PME.",
