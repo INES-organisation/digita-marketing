@@ -8,7 +8,7 @@ repris de POLYServices) : la dernière modification gagne.
   contacts déjà liés à une fiche, ou portant l'étiquette « DIGITA ».
 - Confier un client d'INES à DIGITA : poser l'étiquette « DIGITA » sur son contact dans INES. La fiche est créée
   ici et ses devis et factures déjà faits dans INES sont repris (import_history).
-- Rattrapage complet : sync_all (`python -m digita.manage sync-contacts`)."""
+- Rattrapage complet : sync_all (bouton « Synchroniser avec INES » de /admin/clients)."""
 import logging
 import threading
 
