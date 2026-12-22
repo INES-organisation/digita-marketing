@@ -3,7 +3,8 @@
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    DIGITA_PUBLIC_DIR=/app/public
+    DIGITA_PUBLIC_DIR=/app/public \
+    DIGITA_PRIVATE_DIR=/app/storage
 
 WORKDIR /app
 COPY python/requirements.txt python/requirements.txt
@@ -14,7 +15,8 @@ COPY public/ public/
 # Les scripts PHP de public/ ne sont jamais servis (voir digita/main.py:static_file).
 COPY python/digita python/digita
 
-RUN mkdir -p public/uploads && useradd --system --uid 1001 digita && chown -R digita /app
+# storage : documents des fiches clients (privés, servis seulement à l'admin et au client de la fiche).
+RUN mkdir -p public/uploads storage && useradd --system --uid 1001 digita && chown -R digita /app
 USER digita
 WORKDIR /app/python
 EXPOSE 8000

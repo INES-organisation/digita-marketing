@@ -1,0 +1,13 @@
+{# Champs d'une fiche client. Variables : c, kinds. #}
+<div class="row g-2 mb-2">
+    <div class="col-sm-4"><label class="form-label small mb-0" for="c-kind">Type</label><select id="c-kind" name="kind" class="form-select">{% for k, v in kinds.items() %}<option value="{{ k }}"{{ ' selected' if c.kind == k else '' }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-sm-8"><label class="form-label small mb-0" for="c-name">Nom et prénom</label><input id="c-name" name="name" class="form-control" maxlength="120" required value="{{ h(c.name or '') }}"></div>
+    <div class="col-12"><label class="form-label small mb-0" for="c-company">Entreprise (facultatif)</label><input id="c-company" name="company" class="form-control" maxlength="120" value="{{ h(c.company or '') }}"></div>
+    <div class="col-sm-6"><label class="form-label small mb-0" for="c-phone">Téléphone</label><input id="c-phone" name="phone" type="tel" class="form-control" maxlength="30" value="{{ h(c.phone or '') }}"></div>
+    <div class="col-sm-6"><label class="form-label small mb-0" for="c-email">E-mail</label><input id="c-email" name="email" type="email" class="form-control" maxlength="255" value="{{ h(c.email or '') }}"></div>
+    <div class="col-sm-6"><label class="form-label small mb-0" for="c-commune">Ville</label><input id="c-commune" name="commune" class="form-control" maxlength="80" value="{{ h(c.commune or '') }}"></div>
+    <div class="col-sm-6"><label class="form-label small mb-0" for="c-address">Adresse</label><input id="c-address" name="address" class="form-control" maxlength="255" value="{{ h(c.address or '') }}"></div>
+    <div class="col-12"><label class="form-label small mb-0" for="c-tags">Étiquettes (séparées par des virgules)</label><input id="c-tags" name="tags" class="form-control" maxlength="500" placeholder="ex. site vitrine, SEO local, recommandé par M. Payet" value="{{ h(c.tags or '') }}">
+        <small class="text-muted">Synchronisées avec les étiquettes du contact dans INES, qui reçoit aussi automatiquement « DIGITA » et « DIGITA client » ou « DIGITA prospect ».</small></div>
+    <div class="col-12"><label class="form-label small mb-0" for="c-notes">Notes (privées)</label><textarea id="c-notes" name="notes" class="form-control" rows="3" maxlength="5000">{{ h(c.notes or '') }}</textarea></div>
+</div>

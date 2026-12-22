@@ -1,0 +1,49 @@
+"""Fiches clients DIGITA synchronisées avec INES (22/12/2026) : sans base ni réseau."""
+import hashlib
+import hmac
+import json
+import time
+
+from digita.routes import devis_editor
+from digita.services import contacts_sync
+
+
+def test_ines_contact_fields_drop_automatic_tags():
+    """Étiquettes DIGITA et POLYS posées par les sites : jamais recopiées dans la fiche."""
+    f = contacts_sync._fields({"name": "Jean", "email": "Jean@X.re", "tags": ["DIGITA", "DIGITA prospect", "POLYS", "vip"]})
+    assert f["kind"] == "prospect" and f["tags"] == "vip" and f["email"] == "jean@x.re"
+    body = contacts_sync._body({"name": "Jean", "kind": "client", "tags": "vip, seo"})
+    assert body["tags"] == ["DIGITA", "DIGITA client", "vip", "seo"] and body["category"] == "Client DIGITA"
+
+
+def test_only_digita_contacts_become_fiches(monkeypatch):
+    created = []
+    monkeypatch.setattr(contacts_sync.db, "fetch", lambda sql, p=None: None)
+    monkeypatch.setattr(contacts_sync.Client, "create", lambda data: created.append(data) or {"id": 1})
+    assert contacts_sync.apply_ines_event({"event": "crm.contact.created", "contact": {"id": "a", "tags": ["POLYS"]}})
+    # contact que DIGITA vient lui-même de créer : relié par push, pas de doublon
+    assert contacts_sync.apply_ines_event({"event": "crm.contact.created",
+                                           "contact": {"id": "b", "tags": ["DIGITA"], "category": "Client DIGITA"}})
+    assert created == []
+
+
+def test_devis_editor_defaults_to_vat_exemption():
+    body, err = devis_editor.body_from_form({"lines": {"label": ["Site vitrine"], "qty": ["1"], "price": ["990,00"]}})
+    assert err is None and body["tax_rate"] == 0.0 and body["montant"] == 990.0
+    assert devis_editor.body_from_form({"lines": {"label": [""], "price": [""]}})[1]
+
+
+def test_ines_webhook_requires_signature(monkeypatch):
+    from starlette.testclient import TestClient
+    from digita.main import app
+    from digita.routes import facturation
+    monkeypatch.setenv("INES_WEBHOOK_SECRET", "sec")
+    seen = []
+    monkeypatch.setattr(facturation, "on_ines_event", lambda p: seen.append(p) or True)
+    c = TestClient(app, base_url="https://digita.buzz")
+    body = json.dumps({"event": "send", "document_id": "x"}).encode()
+    ts = str(int(time.time()))
+    sig = "sha256=" + hmac.new(b"sec", ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    assert c.post("/internal/ines/webhook", content=body, headers={"x-ines-timestamp": ts, "x-ines-signature": "sha256=x"}).status_code == 403
+    assert c.post("/internal/ines/webhook", content=body, headers={"x-ines-timestamp": ts, "x-ines-signature": sig}).status_code == 200
+    assert seen == [{"event": "send", "document_id": "x"}]

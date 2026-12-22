@@ -4,6 +4,7 @@ Chaque entrée : (méthode, chemin PHP avec :param, fonction).
 """
 from ..realisations import AGENT_URL
 from . import pages, blog, formations, tools, auth, leads, chatbot, analytics, learning, payment, projects, admin, automation, shop
+from . import clients, portail
 
 R = []
 
@@ -27,6 +28,17 @@ get("/newsletter/unsubscribe", automation.unsubscribe)
 post("/internal/cron/newsletter", automation.newsletter)
 post("/internal/cron/email-sequences", automation.email_sequences)
 post("/internal/cron/reconcile-orders", automation.reconcile_orders)
+post("/internal/cron/outbox", automation.outbox)
+post("/internal/ines/webhook", automation.ines_webhook)
+
+# ---------------------------------------------------------------- pages sans inscription des clients (22/12/2026)
+get("/document/:token", portail.document)
+get("/document/:token/pdf", portail.document_pdf)
+post("/document/:token/decision", portail.document_decide)
+get("/espace/:token", portail.space)
+post("/espace/:token/message", portail.space_message)
+post("/espace/:token/documents", portail.space_upload)
+get("/espace/:token/document/:doc", portail.space_document)
 
 # ---------------------------------------------------------------- blog
 get("/blog", blog.index)
@@ -155,6 +167,29 @@ post("/reinitialiser-mot-de-passe", auth.reset)
 
 # ---------------------------------------------------------------- administration
 get("/admin/dashboard", admin.dashboard)
+# Clients et prospects, devis et factures par INES (22/12/2026, repris de POLYServices)
+get("/admin/clients", clients.clients_list)
+post("/admin/clients/synchroniser", clients.sync_ines)
+get("/admin/clients/nouveau", clients.fiche_new)
+post("/admin/clients/nouveau", clients.fiche_create)
+get("/admin/clients/:id", clients.fiche_show)
+post("/admin/clients/:id", clients.fiche_save)
+post("/admin/clients/:id/message", clients.fiche_message)
+post("/admin/clients/:id/documents", clients.fiche_upload)
+get("/admin/clients/:id/document/:doc", clients.fiche_document)
+post("/admin/clients/:id/document/:doc/supprimer", clients.fiche_document_delete)
+post("/admin/clients/:id/lien", clients.fiche_link)
+post("/admin/clients/:id/devis", clients.fiche_devis)
+get("/admin/clients/:id/devis/:doc", clients.fiche_devis_edit)
+post("/admin/clients/:id/devis/:doc", clients.fiche_devis_save)
+post("/admin/clients/:id/devis/:doc/apercu", clients.fiche_devis_preview)
+post("/admin/clients/:id/facturation/:doc", clients.fiche_billing_update)
+post("/admin/clients/:id/facturation/:doc/apercu", clients.fiche_billing_preview)
+get("/admin/clients/:id/facturation/:doc", clients.fiche_billing_pdf)
+get("/admin/signatures", clients.signatures_view)
+post("/admin/signatures", clients.signature_create)
+post("/admin/signatures/identites/:id/logo", clients.identity_logo)
+post("/admin/signatures/:id", clients.signature_update)
 get("/admin/contacts", admin.contacts)
 get("/admin/contacts/read", admin.contact_read)
 get("/admin/contacts/replied", admin.contact_replied)

@@ -1,0 +1,100 @@
+{# Signatures d'e-mail du compte INES (lues et enregistrées en direct dans INES : même réglage des deux côtés).
+   Variables : signatures (chacune avec .identity : celle qui l'utilise, sinon la principale), identities (avec logo),
+   names, error, csrf, base, card, isAdmin.
+   Aperçu (20/12/2026) : reproduit le bas des e-mails d'INES (utils/email_wrapper.py) : logo de l'identité en tête,
+   photo ronde, nom, fonction — entreprise, contacts. Mis à jour pendant la saisie (signature-preview.js). #}
+{% if error %}<div class="alert alert-danger" role="alert">{{ h(error) }}</div>{% endif %}
+{% set labels = {'name': 'Nom (pour la choisir)', 'full_name': 'Prénom et nom', 'job_title': 'Fonction', 'company': 'Entreprise', 'phone': 'Téléphone', 'email': 'E-mail', 'website': 'Site', 'linkedin': 'LinkedIn', 'accent_color': 'Couleur'} %}
+{% set sigFields = ['name', 'full_name', 'job_title', 'company', 'phone', 'email', 'website'] %}
+
+{% macro preview(s, ident) %}
+<div class="ps-sigprev" aria-label="Aperçu de la signature dans un e-mail">
+    <div class="ps-sigprev__bar"><span></span><span></span><span></span><small>Aperçu de l'e-mail</small></div>
+    <div class="ps-sigprev__mail">
+        {% if ident and ident.logo_url %}<img class="ps-sigprev__logo" src="{{ h(ident.logo_url) }}" alt="Logo {{ h(ident.name) }}">
+        {% else %}<div class="ps-sigprev__brand" data-p="brand" style="color: {{ h(s.accent_color or '#6366f1') }}">{{ h((ident.name if ident else '') or s.company or 'DIGITA') }}</div>{% endif %}
+        <p class="ps-sigprev__text">Bonjour,</p>
+        <p class="ps-sigprev__text ps-sigprev__ghost">Veuillez trouver ci-joint votre devis. Vous pouvez le lire et le signer en ligne.</p>
+        <span class="ps-sigprev__cta" data-p="cta" style="background: {{ h(s.accent_color or '#6366f1') }}">Voir le devis</span>
+        <div class="ps-sigprev__sig">
+            <span class="ps-sigprev__photo{{ '' if s.logo_url else ' is-empty' }}" data-p="photo">{% if s.logo_url %}<img src="{{ h(s.logo_url) }}" alt="">{% else %}<i class="bi bi-person" aria-hidden="true"></i>{% endif %}</span>
+            <div>
+                <div class="ps-sigprev__name" data-p="full_name">{{ h(s.full_name or '') }}</div>
+                <div class="ps-sigprev__sub" data-p="sub">{{ h([s.job_title, s.company]|select|join(' — ')) }}</div>
+                <div class="ps-sigprev__sub" data-p="contact">{{ h([s.phone, s.email, s.website]|select|join(' · ')) }}</div>
+            </div>
+        </div>
+        {% if ident %}<div class="ps-sigprev__foot">{{ h(ident.legal_name or ident.name or '') }}</div>{% endif %}
+    </div>
+    {% if ident %}<small class="text-muted d-block mt-1">Logo et mentions : identité « {{ h(ident.name) }} »{{ ' (qui utilise cette signature)' if ident.email_signature_id == s.id else ' (principale)' }}.</small>{% endif %}
+</div>
+{% endmacro %}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        {% for s in signatures %}
+        <form class="{{ card }} mb-3 ps-sigform" method="POST" action="{{ base }}/{{ s.id }}" enctype="multipart/form-data">
+            {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+            <h2>{{ h(s.name) }}</h2>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="row g-2 mb-2">
+                        {% for f in sigFields %}
+                        <div class="col-sm-6"><label class="form-label small mb-0" for="sg-{{ f }}-{{ loop.index }}-{{ s.id[:8] }}">{{ labels[f] }}</label><input id="sg-{{ f }}-{{ loop.index }}-{{ s.id[:8] }}" name="{{ f }}" class="form-control form-control-sm" maxlength="200" value="{{ h(s[f] or '') }}"{{ ' required' if f == 'name' else '' }}></div>
+                        {% endfor %}
+                        <div class="col-sm-6"><label class="form-label small mb-0" for="sg-c-{{ s.id[:8] }}">{{ labels.accent_color }}</label><input id="sg-c-{{ s.id[:8] }}" name="accent_color" type="color" class="form-control form-control-sm form-control-color w-100" value="{{ h(s.accent_color or '#6366f1') }}"></div>
+                        <div class="col-12"><label class="form-label small mb-0" for="sg-p-{{ s.id[:8] }}">Photo ou logo rond (JPEG, PNG, WebP · 2 Mo)</label>
+                            <input id="sg-p-{{ s.id[:8] }}" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="form-control form-control-sm"></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="v2-btn v2-btn-primary btn-sm"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer</button>
+                        {% if s.logo_url %}<button name="remove_photo" value="1" class="v2-btn btn-sm" formnovalidate onclick="return confirm('Retirer la photo de cette signature ?')"><i class="bi bi-person-x" aria-hidden="true"></i> Retirer la photo</button>{% endif %}
+                        <button name="delete" value="1" class="v2-btn btn-sm" formnovalidate onclick="return confirm('Supprimer cette signature (aussi dans INES) ?')"><i class="bi bi-trash" aria-hidden="true"></i> Supprimer</button>
+                    </div>
+                </div>
+                <div class="col-lg-6">{{ preview(s, s.identity) }}</div>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-muted">Aucune signature pour l'instant : sans signature choisie, l'e-mail prend celle de l'identité de facturation.</p>
+        {% endfor %}
+        <form class="{{ card }} ps-sigform" method="POST" action="{{ base }}" enctype="multipart/form-data">
+            {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+            <h2>Nouvelle signature</h2>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="row g-2 mb-2">
+                        {% for f in sigFields %}
+                        <div class="col-sm-6"><label class="form-label small mb-0" for="sg-new-{{ f }}">{{ labels[f] }}</label><input id="sg-new-{{ f }}" name="{{ f }}" class="form-control form-control-sm" maxlength="200"{{ ' required' if f == 'name' else '' }}></div>
+                        {% endfor %}
+                        <div class="col-sm-6"><label class="form-label small mb-0" for="sg-new-c">{{ labels.accent_color }}</label><input id="sg-new-c" name="accent_color" type="color" class="form-control form-control-sm form-control-color w-100" value="#6366f1"></div>
+                        <div class="col-12"><label class="form-label small mb-0" for="sg-new-p">Photo ou logo rond (facultatif)</label>
+                            <input id="sg-new-p" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="form-control form-control-sm"></div>
+                    </div>
+                    <button class="v2-btn v2-btn-primary btn-sm"><i class="bi bi-plus-lg" aria-hidden="true"></i> Créer</button>
+                </div>
+                <div class="col-lg-6">{{ preview({'accent_color': '#6366f1'}, (identities|selectattr('is_default')|first) or (identities|first if identities else none)) }}</div>
+            </div>
+        </form>
+    </div>
+    <div class="col-xl-4" id="identites">
+        <div class="{{ card }}">
+            <h2>Identités de facturation</h2>
+            <p class="small text-muted">Logo, en-tête, mentions légales et numérotation des devis et factures. Vous choisissez l'identité et la signature à chaque envoi.{{ '' if isAdmin else ' Le logo et les mentions se modifient dans INES (Facturation › Identités).' }}</p>
+            <ul class="ps-idents">{% for i in identities %}
+                <li>
+                    <div class="ps-idents__logo">{% if i.logo_url %}<img src="{{ h(i.logo_url) }}" alt="Logo {{ h(i.name) }}">{% else %}<span>Pas de logo</span>{% endif %}</div>
+                    <div><strong>{{ h(i.name) }}</strong>{{ ' · principale' if i.is_default else '' }}<br><small>{{ h(i.legal_name or '') }}{% if i.email_signature_id %} · signature : {{ h(names.get(i.email_signature_id, '—')) }}{% endif %}</small></div>
+                    {% if isAdmin %}
+                    <form method="POST" action="{{ base }}/identites/{{ i.id }}/logo" enctype="multipart/form-data" class="ps-idents__form">
+                        <label class="visually-hidden" for="il-{{ i.id[:8] }}">Nouveau logo pour {{ h(i.name) }}</label>
+                        <input id="il-{{ i.id[:8] }}" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="form-control form-control-sm">
+                        <button class="v2-btn btn-sm"><i class="bi bi-upload" aria-hidden="true"></i> {{ 'Changer' if i.logo_url else 'Ajouter' }} le logo</button>
+                        {% if i.logo_url %}<button name="remove_logo" value="1" class="v2-btn btn-sm" formnovalidate onclick="return confirm('Retirer le logo de cette identité (devis, factures et e-mails) ?')" aria-label="Retirer le logo de {{ h(i.name) }}"><i class="bi bi-trash" aria-hidden="true"></i></button>{% endif %}
+                    </form>
+                    {% endif %}
+                </li>{% else %}<li>Aucune identité lue.</li>{% endfor %}</ul>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/signature-preview.js?v={{ asset_v }}" defer></script>

@@ -1,0 +1,92 @@
+:root { --brand-gold: #d4af37; --brand-gold-rgb: 212, 175, 55; --brand-gold-ink: #b8912e; --ph-radius: 16px; }
+/* Espace client et page d'un devis (22/12/2026), repris de POLYServices (polys.css). Les variables --content-* et --accent*
+   viennent du thème du site (pages-v2.css, layout-premium.css) ; les autres sont définies ci-dessus. */
+.ph-search .v2-btn { white-space: nowrap; }
+@media (max-width: 575.98px) {
+  .ph-search .v2-btn { width: 100%; justify-content: center; }
+}
+/* Tableau des prestations */
+.ps-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--ph-radius); overflow: hidden; border: 1px solid var(--content-border); background: var(--content-surface); }
+.ps-table th, .ps-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--content-border); vertical-align: top; text-align: left; }
+.ps-table tr:last-child td { border-bottom: 0; }
+.ps-table th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--content-muted); background: var(--content-surface-alt); }
+.ps-table td strong { color: var(--content-heading); }
+.ps-table td small { display: block; color: var(--content-muted); }
+.ps-table .ps-price { white-space: nowrap; font-weight: 700; color: var(--brand-gold-ink); text-align: right; }
+.ps-table tbody tr { transition: background 0.15s ease; }
+.ps-table tbody tr:hover { background: var(--accent-soft); }
+@media (max-width: 575.98px) {
+  .ps-table th:nth-child(2), .ps-table td.ps-details { display: none; }
+}
+.ps-timeline .ps-msg { margin-top: 0.3rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--content-surface-alt); border: 1px solid var(--content-border); white-space: pre-line; }
+.ps-timeline li.is-team .ps-msg, .ps-timeline li.is-team > strong { border-style: dashed; }
+.ps-timeline .ps-who { font-weight: 700; color: var(--content-heading); }
+.ps-aud { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(var(--brand-gold-rgb), 0.14); color: var(--brand-gold-ink); }
+.ps-docs { list-style: none; padding: 0; margin: 0 0 1rem; }
+.ps-docs li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--content-border); }
+.ps-docs li i { font-size: 1.3rem; color: var(--accent); }
+.ps-docs small { color: var(--content-muted); }
+.ps-table { width: 100%; border-collapse: collapse; }
+.ps-table th, .ps-table td { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--content-border); text-align: left; vertical-align: top; }
+.ps-table th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--content-muted); }
+/* Facture totale / d'acompte / de solde (20/12/2026) */
+.ps-choices { display: grid; gap: 0.4rem; }
+.ps-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.55rem 0.75rem; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 10px; cursor: pointer; }
+.ps-choice:has(input:checked) { border-color: #0e7490; background: rgba(14, 116, 144, 0.08); }
+.ps-choice input { margin-top: 0.3rem; }
+.ps-choice small { display: block; opacity: 0.75; }
+.ps-invoice form:not(:has(input[value="acompte"]:checked)) .ps-deposit { display: none; }
+.ps-deposit:has(option[value="percent"]:checked) .ps-dep-amount, .ps-deposit:has(option[value="amount"]:checked) .ps-dep-percent { display: none; }
+/* Éditeur de devis (20/12/2026) */
+.ps-lines { width: 100%; border-collapse: separate; border-spacing: 0 .35rem; }
+.ps-lines th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .7; font-weight: 700; padding: 0 .25rem; }
+.ps-lines td { padding: 0 .25rem; vertical-align: top; }
+.ps-lines td:first-child { min-width: 220px; width: 50%; }
+.ps-lines .num { text-align: right; }
+.ps-lines input.num { min-width: 58px; max-width: 110px; }
+.ps-lines td:nth-child(2) input { max-width: 70px; }
+.ps-lines textarea { resize: none; overflow: hidden; min-height: 31px; }
+.ps-line-total { white-space: nowrap; font-weight: 600; padding-top: .35rem !important; }
+.ps-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: flex-end; padding: .75rem 1rem; border-radius: 10px; background: rgba(14, 116, 144, .08); }
+.ps-totals strong { margin-left: .35rem; }
+.ps-editor__preview { position: sticky; top: 1rem; }
+.ps-editor__preview iframe { width: 100%; height: 78vh; min-height: 520px; border: 1px solid rgba(100, 116, 139, .3); border-radius: 10px; background: #e2e8f0; }
+.ps-editor fieldset[disabled] { opacity: .75; }
+/* Aperçu des signatures d e-mail (20/12/2026) */
+.ps-sigprev__bar { display: flex; align-items: center; gap: .3rem; padding: .4rem .7rem; background: #e2e8f0; border-radius: 10px 10px 0 0; }
+.ps-sigprev__bar span { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+.ps-sigprev__bar small { margin-left: auto; font-size: .7rem; color: #64748b; }
+.ps-sigprev__mail { background: #fff; color: #111827; border: 1px solid #e2e8f0; border-top: 0; border-radius: 0 0 10px 10px; padding: 1.1rem 1.2rem; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; }
+.ps-sigprev__logo { display: block; max-height: 52px; max-width: 180px; margin-bottom: 1rem; }
+.ps-sigprev__brand { font-size: 19px; font-weight: 700; margin-bottom: 1rem; }
+.ps-sigprev__text { margin: 0 0 .5rem; }
+.ps-sigprev__ghost { color: #6b7280; }
+.ps-sigprev__cta { display: inline-block; color: #fff; padding: .5rem 1.1rem; border-radius: 8px; font-weight: 600; margin: .4rem 0 .2rem; }
+.ps-sigprev__sig { display: flex; align-items: center; margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid #e5e7eb; }
+.ps-sigprev__name { font-weight: 600; }
+.ps-sigprev__sub { color: #6b7280; font-size: 13px; }
+.ps-sigprev__foot { margin-top: .9rem; color: #9ca3af; font-size: 12px; }
+.ps-idents { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.ps-idents li { display: grid; grid-template-columns: 96px 1fr; gap: .4rem .8rem; align-items: center; padding-bottom: .9rem; border-bottom: 1px solid rgba(100, 116, 139, .2); }
+.ps-idents li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ps-idents__logo { width: 96px; height: 56px; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.ps-idents__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ps-idents__logo span { font-size: .7rem; color: #94a3b8; text-align: center; }
+.ps-idents__form { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ps-idents__form input { flex: 1 1 100%; }
+.pf-card { padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: 22px; background: var(--content-surface); border: 1px solid var(--content-border); box-shadow: var(--ph-card-shadow); }
+.pf-card h2 { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--content-heading); margin: 1.5rem 0 1rem; display: flex; align-items: center; gap: 0.6rem; }
+.pf-card h2:first-child { margin-top: 0; }
+.pf-card h2 .pf-num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 0.9rem; background: var(--accent-gradient); color: var(--on-gold); }
+.pf-card .form-label { font-weight: 600; color: var(--content-heading); font-size: 0.92rem; }
+.pf-card .form-control, .pf-card .form-select { background-color: var(--content-input-bg); border-color: var(--content-border); color: var(--content-heading); border-radius: 12px; padding: 0.7rem 0.9rem; }
+.pf-card .form-control:focus, .pf-card .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.15); }
+.ps-timeline { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--content-border); }
+.ps-timeline li { position: relative; padding: 0 0 1.1rem 1.25rem; }
+.ps-timeline li::before { content: ""; position: absolute; left: -7px; top: 0.35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--content-surface); }
+.ps-timeline li.is-client::before { background: var(--brand-gold); }
+.ps-timeline time { display: block; font-size: 0.78rem; color: var(--content-muted); }
+.ps-timeline .ps-msg { margin-top: 0.3rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--content-surface-alt); border: 1px solid var(--content-border); white-space: pre-line; }
+.ps-timeline li.is-pro::before { background: var(--accent); }
+.ps-timeline li.is-team .ps-msg, .ps-timeline li.is-team > strong { border-style: dashed; }
+.ps-timeline .ps-who { font-weight: 700; color: var(--content-heading); }

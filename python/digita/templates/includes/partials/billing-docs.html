@@ -1,0 +1,121 @@
+{# Devis et factures (rangés dans INES). Variables : billingDocs, billBase (URL sans /<id>), billActions (bool : boutons
+   de l'émetteur), csrf (bool), et pour l'envoi : identities, signatures (listes INES, facultatives), canPreview (bool).
+   editBase (facultatif, fiche client) : URL de l'éditeur de devis, sans /<id>. #}
+{% set payMethods = {'virement': 'Virement', 'cheque': 'Chèque', 'especes': 'Espèces', 'carte': 'Carte bancaire', 'autre': 'Autre'} %}{# = facturation.PAY_METHODS #}
+{% if billingDocs %}
+<ul class="ps-docs">
+    {% for d in billingDocs %}
+    <li class="flex-wrap"><i class="bi {{ 'bi-file-earmark-text' if d.kind == 'devis' else 'bi-receipt' }}" aria-hidden="true"></i>
+        <div class="flex-grow-1"><a href="{{ billBase }}/{{ d.id }}" target="_blank" rel="noopener">{{ d.kind_label }} {{ "(brouillon)" if (d.number or "").startswith("BROUILLON") else h(d.number) }}</a>{% if d.title %} · {{ h(d.title) }}{% endif %}<br>
+            <small>{{ number_format(d.amount_ht, 2, ',', ' ') }} € HT · {{ number_format(d.amount_ttc, 2, ',', ' ') }} € TTC · <span class="ps-aud">{{ d.status_label }}</span>{% if d.paid_part %} · réglé {{ number_format(d.paid_part, 2, ',', ' ') }} €, <strong>reste dû {{ number_format(d.remaining_due, 2, ',', ' ') }} €</strong>{% endif %}</small></div>
+        {% if not billActions and d.share_token %}<a href="/document/{{ d.share_token }}" class="v2-btn {{ 'v2-btn-primary' if d.kind == 'devis' and d.status == 'envoye' else 'v2-btn-ghost' }} btn-sm" target="_blank" rel="noopener">{{ 'Lire et signer' if d.kind == 'devis' and d.status == 'envoye' else 'Voir' }}</a>{% endif %}
+        {% if billActions %}
+            {% if d.share_url is defined and d.share_url %}
+            <span class="d-flex gap-1 align-items-center">
+                <a href="{{ h(d.share_url) }}" target="_blank" rel="noopener" class="v2-btn v2-btn-ghost btn-sm" title="Page du document vue par le client"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Page client</a>
+                {% if d.wa_url %}<a href="{{ h(d.wa_url) }}" target="_blank" rel="noopener" class="v2-btn v2-btn-ghost btn-sm" title="Envoyer le lien par WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>{% endif %}
+            </span>
+            {% endif %}
+            {% if d.kind == 'devis' and editBase is defined and editBase %}
+            <span class="d-flex flex-wrap gap-1 align-items-center">
+                {% if d.status in ('brouillon', 'envoye', 'expire', 'refuse') %}<a href="{{ editBase }}/{{ d.id }}" class="v2-btn btn-sm" title="Modifier les lignes, la TVA, la remise…"><i class="bi bi-pencil-square" aria-hidden="true"></i> Modifier</a>{% endif %}
+                {% if d.status in ('accepte', 'refuse', 'expire') %}
+                <form method="POST" action="{{ billBase }}/{{ d.id }}">{% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}<input type="hidden" name="action" value="reviser">
+                    <button class="v2-btn btn-sm" title="Copie modifiable avec un nouveau numéro"><i class="bi bi-files" aria-hidden="true"></i> Révision</button></form>
+                {% endif %}
+                {% if d.status in ('envoye', 'expire') %}
+                <form method="POST" action="{{ billBase }}/{{ d.id }}">{% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}<input type="hidden" name="action" value="accepter">
+                    <button class="v2-btn btn-sm" title="Le client a donné son accord par téléphone ou sur papier" onclick="return confirm('Marquer ce devis comme accepté par le client ?')"><i class="bi bi-check2-circle" aria-hidden="true"></i> Accepté</button></form>
+                <form method="POST" action="{{ billBase }}/{{ d.id }}">{% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}<input type="hidden" name="action" value="refuser">
+                    <button class="v2-btn btn-sm" title="Le client a refusé" onclick="return confirm('Marquer ce devis comme refusé ?')"><i class="bi bi-x-circle" aria-hidden="true"></i> Refusé</button></form>
+                {% endif %}
+            </span>
+            {% endif %}
+            {% if d.status == 'brouillon' %}
+            <form method="POST" action="{{ billBase }}/{{ d.id }}">
+                {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                <input type="hidden" name="action" value="supprimer">
+                <button class="v2-btn btn-sm" title="Supprimer ce brouillon (aussi dans INES)" aria-label="Supprimer le brouillon {{ h(d.number) }}" onclick="return confirm('Supprimer ce brouillon ? Il est aussi supprimé dans INES.')"><i class="bi bi-trash" aria-hidden="true"></i></button>
+            </form>
+            {% endif %}
+            {% set action = d.next_action %}
+            {% if action == 'envoyer' %}
+            <details class="w-100 mt-2">
+                <summary class="v2-btn v2-btn-primary btn-sm d-inline-block"><i class="bi bi-send" aria-hidden="true"></i> Envoyer au client…</summary>
+                <form method="POST" action="{{ billBase }}/{{ d.id }}" class="mt-2">
+                    {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                    <input type="hidden" name="action" value="envoyer">
+                    <div class="row g-2 mb-2">
+                        {% if identities is defined and identities %}
+                        <div class="col-md-6"><label class="form-label small mb-0">Identité (en-tête, mentions, PDF)</label>
+                            <select name="identity_id" class="form-select form-select-sm"><option value="">Celle du devis</option>{% for i in identities %}<option value="{{ i.id }}">{{ h(i.name) }}{{ ' (principale)' if i.is_default else '' }}</option>{% endfor %}</select></div>
+                        {% endif %}
+                        {% if signatures is defined %}
+                        <div class="col-md-6"><label class="form-label small mb-0">Signature de l'e-mail</label>
+                            <select name="signature_id" class="form-select form-select-sm"><option value="">Celle de l'identité</option>{% for s in signatures %}<option value="{{ s.id }}">{{ h(s.name) }}</option>{% endfor %}</select></div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if canPreview is defined and canPreview %}<button class="v2-btn v2-btn-ghost btn-sm" formaction="{{ billBase }}/{{ d.id }}/apercu" formtarget="_blank" formnovalidate><i class="bi bi-eye" aria-hidden="true"></i> Aperçu de l'e-mail</button>{% endif %}
+                        <button class="v2-btn v2-btn-primary btn-sm" onclick="return confirm('Envoyer ce document par e-mail au client ?')"><i class="bi bi-send" aria-hidden="true"></i> Envoyer par e-mail</button>
+                    </div>
+                    <small class="d-block text-muted mt-1">E-mail envoyé par INES avec le PDF et un bouton vers la page du document sur digita.buzz{{ ' (lecture et signature en ligne, sans inscription)' if d.kind == 'devis' else '' }}. Ensuite, vous pourrez aussi envoyer le lien par WhatsApp.</small>
+                </form>
+            </details>
+            {% elif action == 'facturer' %}
+            {% set hasDeposit = d.acomptes is defined and d.acomptes %}
+            <details class="w-100 mt-2 ps-invoice"{{ ' open' if hasDeposit else '' }}>
+                <summary class="v2-btn v2-btn-primary btn-sm d-inline-block"><i class="bi bi-receipt" aria-hidden="true"></i> Créer la facture…</summary>
+                <form method="POST" action="{{ billBase }}/{{ d.id }}" class="mt-2">
+                    {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                    <input type="hidden" name="action" value="facturer">
+                    {% if hasDeposit %}
+                    <p class="small mb-2">Acomptes déjà facturés : {% for a in d.acomptes %}{{ 'brouillon' if (a.number or '').startswith('BROUILLON') else h(a.number) }} ({{ number_format(a.amount_ttc, 2, ',', ' ') }} €){{ ', ' if not loop.last else '' }}{% endfor %}.
+                        Reste à facturer : <strong>{{ number_format(d.remaining_ttc, 2, ',', ' ') }} € TTC</strong>.</p>
+                    {% endif %}
+                    <div class="ps-choices">
+                        {% if not hasDeposit %}
+                        <label class="ps-choice"><input type="radio" name="stage" value="full" checked> <span><strong>Facture totale</strong><small>{{ number_format(d.amount_ttc, 2, ',', ' ') }} € TTC, tout le devis</small></span></label>
+                        {% endif %}
+                        <label class="ps-choice"><input type="radio" name="stage" value="acompte"> <span><strong>Facture d'acompte</strong><small>une partie maintenant, le solde plus tard</small></span></label>
+                        {% if hasDeposit %}
+                        <label class="ps-choice"><input type="radio" name="stage" value="solde" checked> <span><strong>Facture de solde</strong><small>{{ number_format(d.remaining_ttc, 2, ',', ' ') }} € TTC, acomptes déduits</small></span></label>
+                        {% endif %}
+                    </div>
+                    <div class="ps-deposit row g-2 mt-1">
+                        <div class="col-sm-5"><select name="deposit_mode" class="form-select form-select-sm" aria-label="Acompte en pourcentage ou en montant">
+                            <option value="percent">En pourcentage</option><option value="amount">Montant TTC</option></select></div>
+                        <div class="col-sm-7 ps-dep-percent"><input name="deposit_percent" class="form-control form-control-sm" inputmode="decimal" value="30" aria-label="Pourcentage de l'acompte" placeholder="Pourcentage, ex. 30"></div>
+                        <div class="col-sm-7 ps-dep-amount"><input name="deposit_amount" class="form-control form-control-sm" inputmode="decimal" aria-label="Montant TTC de l'acompte" placeholder="Montant TTC, ex. 100"></div>
+                        <small class="col-12 text-muted">Ne sert que pour une facture d'acompte. Mentions légales et rappel des acomptes sur le solde : gérés par INES.</small>
+                    </div>
+                    <button class="v2-btn v2-btn-primary btn-sm mt-2"><i class="bi bi-receipt" aria-hidden="true"></i> Préparer la facture (brouillon)</button>
+                </form>
+            </details>
+            {% endif %}
+            {% if d.kind == 'facture' and d.payable %}
+            <details class="w-100 mt-2 ps-pay">
+                <summary class="v2-btn {{ 'v2-btn-primary' if action == 'payee' else '' }} btn-sm d-inline-block"><i class="bi bi-cash-coin" aria-hidden="true"></i> Marquer payée…</summary>
+                <form method="POST" action="{{ billBase }}/{{ d.id }}" class="mt-2">
+                    {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+                    <input type="hidden" name="action" value="payee">
+                    <div class="row g-2">
+                        <div class="col-sm-4"><label class="form-label small mb-0" for="pay-m-{{ d.id }}">Mode de règlement</label>
+                            <select id="pay-m-{{ d.id }}" name="pay_method" class="form-select form-select-sm">{% for k, v in payMethods.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+                        <div class="col-sm-4"><label class="form-label small mb-0" for="pay-a-{{ d.id }}">Montant reçu (€ TTC)</label>
+                            <input id="pay-a-{{ d.id }}" name="amount" class="form-control form-control-sm" inputmode="decimal" placeholder="{{ number_format(d.remaining_due, 2, ',', ' ') }}" aria-describedby="pay-h-{{ d.id }}"></div>
+                        <div class="col-sm-4"><label class="form-label small mb-0" for="pay-d-{{ d.id }}">Date</label>
+                            <input id="pay-d-{{ d.id }}" name="paid_on" type="date" class="form-control form-control-sm"></div>
+                    </div>
+                    <small id="pay-h-{{ d.id }}" class="d-block text-muted mt-1">Montant vide : tout le reste dû ({{ number_format(d.remaining_due, 2, ',', ' ') }} €), la facture passe à « Payée ». Un montant plus petit enregistre un règlement partiel. Date vide : aujourd'hui.{% if d.status == 'brouillon' %} Ce brouillon reçoit son numéro définitif, sans e-mail au client (vous pourrez lui envoyer ensuite).{% endif %}</small>
+                    <button class="v2-btn v2-btn-primary btn-sm mt-2" onclick="return confirm('Enregistrer ce règlement ? Il est aussi enregistré dans INES.')"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer le règlement</button>
+                </form>
+            </details>
+            {% endif %}
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Aucun devis ni facture pour l'instant.</p>
+{% endif %}

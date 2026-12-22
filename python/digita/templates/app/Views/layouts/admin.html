@@ -16,6 +16,7 @@
     
     <!-- Custom Admin CSS -->
     <link rel="stylesheet" href="/assets/css/admin/dashboard.css">
+    <link rel="stylesheet" href="/assets/css/admin/clients.css?v={{ asset_v }}">
 </head>
 <body>
     <!-- Navbar -->
@@ -60,6 +61,11 @@
                                 </a>
                             </li>
                         </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ ('active' if section is defined and section == 'clients' else '') }}" href="/admin/clients">
+                            <i class="bi bi-people-fill"></i> Clients
+                        </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ ('active' if ((pageTitle == 'Messages de contact')) else '') }}" href="/admin/contacts">
