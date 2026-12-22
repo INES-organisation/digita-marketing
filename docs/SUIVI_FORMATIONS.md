@@ -187,6 +187,12 @@ DGT-Système. La boutique garde la redirection vers MultiProShop.
   conseils sont présentés comme tels (« environ », « par exemple »).
 - Cursus pour l'élève (`moteur/prepare_ines.py`) : transcription de la vidéo, fiche action et sources en
   liens vers le blog, sans les indications de tournage.
+- Workspace INES `etre-trouve-sur-google` chargé en production par les outils `formation` (script
+  `moteur/charger_ines.py`, journal `ines/journal-chargement.json`) : 4 modules, 15 leçons, 45 questions
+  de quiz (seuil 70 %), 15 vidéos avec sous-titres, kit (9 PDF), couleur or et image de partage DIGITA,
+  149 € en paiement unique (Price Stripe créé). Vérifié sans compte et sans paiement : la page
+  `/checkout/etre-trouve-sur-google` s'affiche avec le prix, la leçon 1 est ouverte (texte, vidéo,
+  sous-titres), les leçons 2 à 15 et le kit sont fermés (401).
 - Fiche DIGITA `/formations/etre-trouve-sur-google` visible, avec achat sur la page INES
   `/checkout/etre-trouve-sur-google`. DGT-Système reste masquée.
 
@@ -195,3 +201,5 @@ DGT-Système. La boutique garde la redirection vers MultiProShop.
 - Captures D3 à D10 par Anthony (les leçons sortent avec des schémas en attendant).
 - CGV : la page d'achat INES demande le consentement à l'accès immédiat ; les CGV de DIGITA doivent
   mentionner la vente des formations sur INES (à relire par Anthony).
+- Page d'achat INES : « Leçon gratuite » et « Leçon offerte » s'affichent toutes les deux pour la même
+  leçon (doublon à retirer dans INES).
