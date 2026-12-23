@@ -8,7 +8,7 @@ le fournisseur d'INES ; sinon l'adresse par défaut d'INES avec le nom « Digita
 import logging
 import os
 
-from .. import config, php
+from .. import brand, config, php
 from . import ines
 
 log = logging.getLogger("digita.email")
@@ -61,7 +61,7 @@ def layout(title, content_html, preheader="", unsubscribe_url=None):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{BG};padding:32px 16px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid {LINE};">
 <tr><td style="padding:26px 32px 22px;border-bottom:3px solid {GOLD};">
-<a href="{base}"><img src="{base}/assets/images/email/logo-email.png" width="200" alt="DIGITA" style="display:block;border:0;width:200px;height:auto;"></a>
+<a href="{base}"><img src="{base}{brand.url("lettrage", "light", "email")}" width="200" alt="DIGITA" style="display:block;border:0;width:200px;height:auto;"></a>
 </td></tr>
 <tr><td style="padding:34px 32px 14px;">
 <h1 style="margin:0 0 18px;font-size:22px;line-height:1.35;font-weight:700;color:{INK};">{php.h(title)}</h1>

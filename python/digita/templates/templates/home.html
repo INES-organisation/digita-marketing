@@ -51,11 +51,11 @@
                 </ul>
             </div>
 
-            <!-- Orbite : les 5 métiers gravitent autour de DIGITA (animation CSS légère, coupée si
+            <!-- Orbite (aussi sur téléphone) : les 5 métiers gravitent autour de DIGITA (animation CSS légère, coupée si
                  « animations réduites » est activé ou si le héro est hors écran) -->
-            <div class="col-xl-5 d-none d-md-block">
+            <div class="col-xl-5">
                 <div class="v2-orbit" data-orbit aria-hidden="true">
-                    <div class="v2-orbit-core"><img src="/assets/images/brand/logo-light-192.webp" alt="" width="120" height="120" class="logo-on-light"><img src="/assets/images/brand/logo-dark-192.webp" alt="" width="120" height="120" class="logo-on-dark"></div>
+                    <div class="v2-orbit-core"><img src="{{ brand_url('logo', 'light', 's192') }}" alt="" width="120" height="120" class="logo-on-light"><img src="{{ brand_url('logo', 'dark', 's192') }}" alt="" width="120" height="120" class="logo-on-dark"></div>
                     <div class="v2-ring v2-ring-1">
                         <span class="v2-planet" style="--a: 0deg"><i class="bi bi-window-desktop"></i></span>
                         <span class="v2-planet" style="--a: 180deg"><i class="bi bi-robot"></i></span>

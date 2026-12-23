@@ -6,9 +6,9 @@
     <title>{{ h(coalesce(title, pageTitle, 'Agence IA & Automatisation à La Réunion | DIGITA')) }}</title>
     <script>try{var t=localStorage.getItem('digita-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);}}catch(e){}</script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-dark-32.png" data-theme-icon="favicon-{theme}-32.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/brand/favicon-dark-192.png" data-theme-icon="favicon-{theme}-192.png">
-    <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ brand_url('logo', 'dark', 'fav32') }}" data-icon-light="{{ brand_url('logo', 'light', 'fav32') }}" data-icon-dark="{{ brand_url('logo', 'dark', 'fav32') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ brand_url('logo', 'dark', 'fav192') }}" data-icon-light="{{ brand_url('logo', 'light', 'fav192') }}" data-icon-dark="{{ brand_url('logo', 'dark', 'fav192') }}">
+    <link rel="apple-touch-icon" href="{{ brand_url('logo', 'dark', 'apple') }}">
     <meta name="theme-color" content="#020617">
     <link rel="manifest" href="/manifest.json">
     
@@ -82,7 +82,7 @@
         "name": "DIGITA",
         "alternateName": "Digita Marketing",
         "url": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}",
-        "logo": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}/assets/images/brand/logo-light-512.png",
+        "logo": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}{{ brand_url('logo', 'light', 'png512') }}",
         "description": "Agence IA et automatisation à La Réunion : sites web, marketing digital, automatisation et conseil stratégique pour TPE/PME.",
         "address": {
             "@type": "PostalAddress",
@@ -118,7 +118,7 @@
             "name": "DIGITA",
             "logo": {
                 "@type": "ImageObject",
-                "url": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}/assets/images/brand/logo-light-512.png"
+                "url": "{{ cat(cat((('https' if ((isset(_SERVER['HTTPS'])) and (_SERVER['HTTPS'] == 'on')) else 'http')), '://'), (coalesce(_SERVER['HTTP_HOST'], 'digita.buzz'))) }}{{ brand_url('logo', 'light', 'png512') }}"
             }
         },
         "datePublished": "{{ coalesce(schemaData['published_at'], coalesce(schemaData['created_at'], '')) }}",

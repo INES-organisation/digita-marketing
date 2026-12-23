@@ -4,7 +4,7 @@ Chaque entrée : (méthode, chemin PHP avec :param, fonction).
 """
 from .. import grille
 from ..realisations import AGENT_URL
-from . import pages, blog, formations, tools, auth, leads, chatbot, analytics, learning, payment, projects, admin, automation, shop
+from . import pages, blog, formations, tools, auth, leads, chatbot, analytics, learning, payment, projects, admin, automation, shop, logos
 
 R = []
 
@@ -110,7 +110,8 @@ get("/boutique", pages.boutique)
 get("/solutions", pages.solutions)
 get("/solution", pages.redirect_to("/solutions"))
 # Anciennes adresses du site PHP (boutique fictive, fiches solutions) encore connues de Google : 301.
-get("/favicon.ico", pages.moved_to("/assets/images/brand/favicon.ico"))
+get("/favicon.ico", logos.favicon)  # suit l'icône choisie dans /admin/logos
+get("/manifest.json", logos.manifest)
 get("/solutions/categorie/:cat", pages.moved_to("/solutions"))
 get("/solutions/:slug", pages.moved_to("/solutions"))
 get("/boutique/search", pages.boutique_search)
@@ -186,6 +187,10 @@ post("/admin/formations/store", admin.formation_store)
 get("/admin/formations/edit/:id", admin.formation_edit)
 post("/admin/formations/update/:id", admin.formation_update)
 post("/admin/formations/delete/:id", admin.formation_delete)
+# Logos du site (lettrage, icône ronde ; clair et sombre), modifiables sans redéploiement
+get("/admin/logos", logos.logos_view)
+post("/admin/logos/:logo/:theme", logos.logo_upload)
+post("/admin/logos/:logo/:theme/origine", logos.logo_reset)
 get("/admin/media", admin.media)
 post("/admin/media/upload", admin.media_upload)
 post("/admin/media/delete", admin.media_delete)

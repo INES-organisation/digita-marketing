@@ -3,7 +3,7 @@
         <div class="row g-5">
             <!-- Marque -->
             <div class="col-lg-4">
-                <a href="/"><img src="/assets/images/brand/lettrage-light.webp" srcset="/assets/images/brand/lettrage-light@2x.webp 2x" alt="DIGITA" width="150" height="35" class="logo-on-light" style="margin-bottom: 1.25rem;"><img src="/assets/images/brand/lettrage-dark.webp" srcset="/assets/images/brand/lettrage-dark@2x.webp 2x" alt="DIGITA" width="154" height="35" class="logo-on-dark" style="margin-bottom: 1.25rem;"></a>
+                <a href="/"><img src="{{ brand_url('lettrage', 'light', 'x1') }}" srcset="{{ brand_url('lettrage', 'light', 'x2') }} 2x" alt="DIGITA" width="{{ lettrage_w('light', 35) }}" height="35" class="logo-on-light" style="margin-bottom: 1.25rem;"><img src="{{ brand_url('lettrage', 'dark', 'x1') }}" srcset="{{ brand_url('lettrage', 'dark', 'x2') }} 2x" alt="DIGITA" width="{{ lettrage_w('dark', 35) }}" height="35" class="logo-on-dark" style="margin-bottom: 1.25rem;"></a>
                 <p class="footer-brand-text">
                     Agence de conseil en stratégie digitale, intelligence artificielle et automatisation, basée à La Réunion.
                 </p>
