@@ -523,3 +523,19 @@ def test_brand_logos_follow_theme_and_icons_exist():
         assert (PUBLIC / icon["src"].lstrip("/")).is_file(), icon["src"]
     for name in ("favicon.ico", "apple-touch-icon-180.png", "lettrage-light@2x.webp", "lettrage-dark@2x.webp"):
         assert (PUBLIC / "assets/images/brand" / name).is_file(), name
+
+
+def test_old_blog_addresses_redirect_or_are_gone(monkeypatch):
+    """Articles supprimés le 09/11/2026 : 301 vers l'article qui reprend le sujet, 410 s'il est retiré."""
+    from digita import redirects
+    from digita.models import article as Article
+
+    table = {"google-local-ads": "fiche-google-reunion", "faq": ""}
+    monkeypatch.setattr(Article, "get_by_slug", lambda slug: None)
+    monkeypatch.setattr(redirects, "target", lambda kind, slug: table.get(slug))
+    c = _client()
+    r = c.get("/blog/google-local-ads", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (301, "/blog/fiche-google-reunion")
+    r = c.get("/blog/faq", follow_redirects=False)
+    assert r.status_code == 410 and "noindex" in r.text
+    assert c.get("/blog/jamais-existe", follow_redirects=False).status_code == 404

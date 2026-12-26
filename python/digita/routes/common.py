@@ -18,6 +18,12 @@ def not_found(request, **ctx):
     return render_view(request, "errors/404", data, status=404)
 
 
+def gone(request, **ctx):
+    """Article retiré pour de bon (410) : Google le sort de l'index plus vite qu'une 404."""
+    data = {"title": "Page supprimée | DIGITA", "metaRobots": "noindex, follow", **ctx}
+    return render_view(request, "errors/404", data, status=410)
+
+
 def page_param(request):
     try:
         return max(1, int(request.query_params.get("page", "1")))
