@@ -187,3 +187,10 @@ Relevé sur les 71 adresses du plan du site (digita.buzz/sitemap.xml) :
 - Test : `test_meta_descriptions_fit_google_snippet`.
 - La démo D1 de la formation (leçon 3) a été filmée sur `/boutique` avant cette correction : on garde la
   prise, qui montre la ligne orange de 169 caractères.
+
+## Anciennes adresses (26/12/2026)
+
+Search Console voyait en 404 les articles supprimés le 09/11/2026 (64 pages au 21/12/2026).
+`database/migrations/2026_12_26_blog_anciennes_adresses.sql` remplit `slug_redirects` depuis le tri
+`plan-contenu/tri-articles-origine.csv` : fusion et réécriture → 301 vers l'article qui reprend le sujet
+(209 adresses), retrait → `new_slug` vide, servi en 410 par `routes/blog.py` (173 adresses).

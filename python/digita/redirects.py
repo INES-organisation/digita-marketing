@@ -20,7 +20,7 @@ def slugify(text):
 
 
 def target(kind, slug):
-    """Slug actuel d'une ancienne adresse, ou None."""
+    """Slug actuel d'une ancienne adresse, "" si elle a été retirée pour de bon (410), ou None."""
     try:
         row = db.fetch("SELECT new_slug FROM slug_redirects WHERE kind = ? AND old_slug = ?", [kind, slug])
     except Exception as e:  # noqa: BLE001 — sans la table, une adresse inconnue reste une 404
