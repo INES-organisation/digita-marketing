@@ -1,6 +1,8 @@
 """Contenus de l'accueil qui servent deux fois : la FAQ (affichée et en données structurées)."""
 import json
 
+from . import brand
+
 FAQ = [
     ('Combien coûte un site internet ?',
      "Une landing page démarre à 499 €. Pour un site vitrine, vous payez votre identité visuelle une fois : 990 € (690 € si vous avez déjà un logo), le site et l'hébergement sont inclus, puis une maintenance de 49 €/mois avec un engagement de 12 mois. Le devis est gratuit et détaillé."),
@@ -34,7 +36,7 @@ def structured_data():
                 "name": "DIGITA",
                 "alternateName": "Digita Marketing",
                 "url": "https://digita.buzz/",
-                "logo": "https://digita.buzz/assets/images/brand/logo-light-512.png",
+                "logo": "https://digita.buzz" + brand.url("logo", "light", "png512"),
                 "image": "https://digita.buzz/assets/images/og-digita.jpg",
                 "description": "Agence IA et automatisation à La Réunion : sites web, réseaux sociaux, publicité, "
                                "automatisations et assistants IA pour TPE et PME.",

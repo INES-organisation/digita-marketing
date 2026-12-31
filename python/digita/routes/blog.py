@@ -4,7 +4,7 @@ import math
 from ..models import article as Article
 from ..models import formation as Formation
 from ..render import render_view
-from .common import moved, not_found, page_param, redirect
+from .common import gone, moved, not_found, page_param, redirect
 from .. import content_types, db, php, redirects
 
 # Auteur affiché sous chaque article et dans les données structurées (BlogPosting).
@@ -61,8 +61,11 @@ def index(request):
 def show(request, slug):
     article = Article.get_by_slug(slug)
     if not article:
-        if new := redirects.target("article", slug):
+        new = redirects.target("article", slug)
+        if new:
             return moved("/blog/" + new)
+        if new == "":  # slug_redirects.new_slug vide = article retiré (tri du 09/11/2026)
+            return gone(request, slug=slug, article=article)
         return not_found(request, slug=slug, article=article)
     related = Article.get_related(article["id"], article["category_id"], 3)
     popular = Article.get_popular(5)

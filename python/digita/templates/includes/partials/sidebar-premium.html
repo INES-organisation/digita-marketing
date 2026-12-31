@@ -1,7 +1,7 @@
 {% set navUser = ((isset(_SESSION['user_id'])) and (not empty(_SESSION['user_id']))) %}{% set navRole = coalesce(_SESSION['user_role'], '') %}
 <!-- Navigation de l'accueil : menu vertical ancré sur les sections de la page (menu coulissant sur mobile) -->
 <header class="topbar-premium">
-    <a href="#hero-premium" class="topbar-logo"><img src="/assets/images/brand/lettrage-light.webp" srcset="/assets/images/brand/lettrage-light@2x.webp 2x" alt="DIGITA" width="128" height="30" class="logo-on-light"><img src="/assets/images/brand/lettrage-dark.webp" srcset="/assets/images/brand/lettrage-dark@2x.webp 2x" alt="DIGITA" width="132" height="30" class="logo-on-dark"></a>
+    <a href="#hero-premium" class="topbar-logo"><img src="{{ brand_url('lettrage', 'light', 'x1') }}" srcset="{{ brand_url('lettrage', 'light', 'x2') }} 2x" alt="DIGITA" width="{{ lettrage_w('light', 30) }}" height="30" class="logo-on-light"><img src="{{ brand_url('lettrage', 'dark', 'x1') }}" srcset="{{ brand_url('lettrage', 'dark', 'x2') }} 2x" alt="DIGITA" width="{{ lettrage_w('dark', 30) }}" height="30" class="logo-on-dark"></a>
     <div class="d-flex align-items-center gap-2">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Changer de thème" title="Thème clair / sombre">
             <i class="bi bi-sun-fill theme-icon-light"></i><i class="bi bi-moon-stars-fill theme-icon-dark"></i>
@@ -15,7 +15,7 @@
 
 <nav class="sidebar-premium" id="sidebarPremium" aria-label="Navigation principale">
     <div class="sidebar-logo">
-        <a href="#hero-premium"><img src="/assets/images/brand/lettrage-light.webp" srcset="/assets/images/brand/lettrage-light@2x.webp 2x" alt="DIGITA" width="158" height="37" class="logo-on-light"><img src="/assets/images/brand/lettrage-dark.webp" srcset="/assets/images/brand/lettrage-dark@2x.webp 2x" alt="DIGITA" width="162" height="37" class="logo-on-dark"></a>
+        <a href="#hero-premium"><img src="{{ brand_url('lettrage', 'light', 'x1') }}" srcset="{{ brand_url('lettrage', 'light', 'x2') }} 2x" alt="DIGITA" width="{{ lettrage_w('light', 37) }}" height="37" class="logo-on-light"><img src="{{ brand_url('lettrage', 'dark', 'x1') }}" srcset="{{ brand_url('lettrage', 'dark', 'x2') }} 2x" alt="DIGITA" width="{{ lettrage_w('dark', 37) }}" height="37" class="logo-on-dark"></a>
         <button type="button" class="sidebar-close" aria-label="Fermer le menu" data-sidebar-close><i class="bi bi-x-lg"></i></button>
     </div>
 

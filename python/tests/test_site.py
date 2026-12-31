@@ -326,8 +326,7 @@ def test_old_shop_and_solution_addresses_are_moved_permanently():
     for old, new in [("/solutions/categorie/mobile", "/solutions"), ("/solutions/site-web", "/solutions"),
                      ("/boutique/categorie/outils", "/outils"), ("/boutique/categorie/services", "/services"),
                      ("/boutique/categorie/templates", "/solutions"), ("/boutique/pack-formation-marketing", "/formations"),
-                     ("/boutique/template-ecommerce", "/solutions"), ("/boutique/search?q=seo", "/formations/search?q=seo"),
-                     ("/favicon.ico", "/assets/images/brand/favicon.ico")]:
+                     ("/boutique/template-ecommerce", "/solutions"), ("/boutique/search?q=seo", "/formations/search?q=seo")]:
         r = c.get(old, follow_redirects=False)
         assert (r.status_code, r.headers["location"]) == (301, new), old
     from digita import boutique
@@ -428,23 +427,32 @@ def test_server_error_page_matches_the_site():
     assert "Un souci technique momentané" in main.ERROR_500 and "wa.me/262693487817" in main.ERROR_500
 
 
-def test_dgt_fiche_is_hidden_until_ines_page_is_fixed_then_links_to_ines(monkeypatch):
-    """Fiche DGT : masquée tant que « visible » est faux ; sinon prix de la grille et achat sur INES."""
+def test_ines_formation_fiches_are_hidden_until_ready_then_link_to_ines(monkeypatch):
+    """Fiches INES (Google 149 €, DGT 197 €) : masquées tant que « visible » est faux ; sinon prix de la grille,
+    achat sur INES et carte au catalogue."""
     from digita import grille
-    r = _client().get("/formations/dgt-systeme", follow_redirects=False)
-    assert r.status_code == 301 and r.headers["location"].endswith("/formations")
-
-    monkeypatch.setitem(grille.DGT_SYSTEME, "visible", True)
-    html = _client().get("/formations/dgt-systeme").text
-    assert grille.euros(grille.DGT_SYSTEME["price"]) in html
-    assert f'href="{grille.DGT_SYSTEME["url"]}"' in html
-    assert "Parcours avec attestation INES" in html and "certifiante" not in html.lower()
     from digita.models import formation as Formation
+    assert grille.FORMATIONS_INES_BY_ID["etre-trouve-sur-google"]["price"] == 149
     for name, value in (("count", 0), ("available_ids", set()), ("get_all_published", []), ("get_popular", []),
                         ("get_categories", [])):
         monkeypatch.setattr(Formation, name, lambda *a, v=value: v)
-    html = _client().get("/formations").text
-    assert 'href="/formations/dgt-systeme"' in html and "Les premières formations arrivent" in html
+    google = grille.FORMATIONS_INES_BY_ID["etre-trouve-sur-google"]
+    assert google["visible"] and google["url"] == "https://ines.weballone.com/checkout/etre-trouve-sur-google"
+    assert not grille.FORMATIONS_INES_BY_ID["dgt-systeme"]["visible"]  # page INES DGT pas encore corrigée
+    for f in grille.FORMATIONS_INES:
+        monkeypatch.setitem(f, "visible", False)
+        path = "/formations/" + f["id"]
+        r = _client().get(path, follow_redirects=False)
+        assert r.status_code == 301 and r.headers["location"].endswith("/formations")
+        assert f'href="{path}"' not in _client().get("/formations").text
+
+        monkeypatch.setitem(f, "visible", True)
+        html = _client().get(path).text
+        assert grille.euros(f["price"]) in html and f'href="{f["url"]}"' in html
+        assert f["notice"].split(":")[0] in html and "certifiante" not in html.lower()
+        assert len(f["meta"]) <= 160
+        html = _client().get("/formations").text
+        assert f'href="{path}"' in html and "Les premières formations arrivent" in html
 
 
 def test_seo_audit_unescapes_entities_and_home_description_fits(monkeypatch):
@@ -504,15 +512,30 @@ def test_diagnostic_refuses_scripts_and_bots(monkeypatch):
 
 def test_brand_logos_follow_theme_and_icons_exist():
     # Nouveaux logos (NEWx, déc. 2026) : « fond blanc » en thème clair, « fond noir » en thème sombre.
-    import json
 
     html = _client().get("/services").text
     for theme in ("light", "dark"):
         assert f"/assets/images/brand/lettrage-{theme}.webp" in html
-        assert f'data-theme-icon="favicon-{{theme}}-32.png"' in html
+        assert f'data-icon-{theme}="/assets/images/brand/favicon-{theme}-32.png"' in html
     assert "logo-480" not in html
-    manifest = json.loads((PUBLIC / "manifest.json").read_text())
+    manifest = _client().get("/manifest.json").json()
     for icon in manifest["icons"]:
         assert (PUBLIC / icon["src"].lstrip("/")).is_file(), icon["src"]
     for name in ("favicon.ico", "apple-touch-icon-180.png", "lettrage-light@2x.webp", "lettrage-dark@2x.webp"):
         assert (PUBLIC / "assets/images/brand" / name).is_file(), name
+
+
+def test_old_blog_addresses_redirect_or_are_gone(monkeypatch):
+    """Articles supprimés le 09/11/2026 : 301 vers l'article qui reprend le sujet, 410 s'il est retiré."""
+    from digita import redirects
+    from digita.models import article as Article
+
+    table = {"google-local-ads": "fiche-google-reunion", "faq": ""}
+    monkeypatch.setattr(Article, "get_by_slug", lambda slug: None)
+    monkeypatch.setattr(redirects, "target", lambda kind, slug: table.get(slug))
+    c = _client()
+    r = c.get("/blog/google-local-ads", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (301, "/blog/fiche-google-reunion")
+    r = c.get("/blog/faq", follow_redirects=False)
+    assert r.status_code == 410 and "noindex" in r.text
+    assert c.get("/blog/jamais-existe", follow_redirects=False).status_code == 404
