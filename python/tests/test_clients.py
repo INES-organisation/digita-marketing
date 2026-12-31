@@ -31,6 +31,7 @@ def test_only_digita_contacts_become_fiches(monkeypatch):
     monkeypatch.setattr(contacts_sync, "import_history", lambda *a: None)
     contacts_sync.apply_ines_event({"event": "crm.contact.updated", "contact": {"id": "d", "tags": ["DIGITA.buzz"]}})
     assert len(created) == 1
+    assert not contacts_sync.assigned(["Marketing Digital"]) and contacts_sync.assigned(["Client digita"])
     assert contacts_sync._fields({"name": "A", "tags": ["DIGITA.buzz"], "category": "Prospect"})["kind"] == "prospect"
     assert contacts_sync._fields({"name": "A", "tags": ["form:contact"]})["kind"] == "prospect"
 
@@ -55,3 +56,10 @@ def test_ines_webhook_requires_signature(monkeypatch):
     assert c.post("/internal/ines/webhook", content=body, headers={"x-ines-timestamp": ts, "x-ines-signature": "sha256=x"}).status_code == 403
     assert c.post("/internal/ines/webhook", content=body, headers={"x-ines-timestamp": ts, "x-ines-signature": sig}).status_code == 200
     assert seen == [{"event": "send", "document_id": "x"}]
+
+
+def test_fiche_links_back_to_ines(monkeypatch):
+    from digita.routes import fiches
+    monkeypatch.delenv("INES_PUBLIC_URL", raising=False)
+    assert fiches._ines_url({"ines_contact_id": "abc"}) == "https://ines.weballone.com/crm/contacts/abc"
+    assert fiches._ines_url({"ines_contact_id": None}) is None

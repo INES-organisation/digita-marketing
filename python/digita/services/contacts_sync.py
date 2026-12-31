@@ -10,6 +10,7 @@ repris de POLYServices) : la dernière modification gagne.
   ici et ses devis et factures déjà faits dans INES sont repris (import_history).
 - Rattrapage complet : sync_all (bouton « Synchroniser avec INES » de /admin/clients)."""
 import logging
+import re
 import threading
 
 from .. import db
@@ -28,8 +29,9 @@ def auto_tags(c):
 
 
 def assigned(tags):
-    """Contact confié à DIGITA : toute étiquette contenant « digita » (DIGITA, DIGITA.buzz…), demande d'Anthony 31/12."""
-    return any("digita" in str(t).lower() for t in tags or [])
+    """Contact confié à DIGITA : « digita » en mot entier d'une étiquette (DIGITA, DIGITA.buzz, Client digita…),
+    demande d'Anthony 31/12 ; « Marketing Digital » ne compte pas (même règle que le bouton d'INES)."""
+    return any("digita" in re.split(r"[^a-z0-9]+", str(t).lower()) for t in tags or [])
 
 
 def _automatic(tag):

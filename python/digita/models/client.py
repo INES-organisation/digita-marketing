@@ -204,12 +204,24 @@ def remove_files(client_id):
 
 
 # ---------------------------------------------------------------- projets DIGITA du client (comptes du site)
+def site_requests(fiche):
+    """Demandes reçues sur le site (contact, diagnostic, brief) avec l'e-mail de la fiche."""
+    if not fiche.get("email"):
+        return []
+    return db.fetch_all("SELECT id, subject, message, status, created_at FROM contact_messages WHERE LOWER(email) = LOWER(?) "
+                        "ORDER BY id DESC LIMIT 20", [fiche["email"]])
+
+
+def by_ines_contact(contact_id):
+    return db.fetch("SELECT * FROM crm_clients WHERE ines_contact_id = ?", [str(contact_id)[:64]])
+
+
 def projects(fiche):
     """Projets clients du site (client_projects) dont le compte a l'e-mail de la fiche."""
     if not fiche.get("email"):
         return []
     from .project import STATUSES, TYPES
-    rows = db.fetch_all("SELECT cp.id, cp.title, cp.project_type, cp.status, cp.price FROM client_projects cp "
+    rows = db.fetch_all("SELECT cp.id, cp.title, cp.project_type, cp.status, cp.price, cp.brief FROM client_projects cp "
                         "JOIN users u ON u.id = cp.client_id WHERE LOWER(u.email) = LOWER(?) ORDER BY cp.id DESC LIMIT 20",
                         [fiche["email"]])
     return [{**r, "status_label": STATUSES.get(r["status"], r["status"]), "type_label": TYPES.get(r["project_type"], "")}
