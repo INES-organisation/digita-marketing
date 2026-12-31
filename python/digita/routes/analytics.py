@@ -19,6 +19,8 @@ def _json(payload):
 def _require_admin(request):
     site = config.CONSTANTS["SITE_URL"]
     if "user_id" not in request.session:
+        if request.method == "GET":  # lien d'INES ou de Webox (fiche client…) : on y revient après connexion
+            request.session["redirect_after_login"] = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         return redirect(site + "/connexion")
     if request.session.get("user_role") != "admin":
         return redirect(site + "/")
