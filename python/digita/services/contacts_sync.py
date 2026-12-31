@@ -11,6 +11,7 @@ repris de POLYServices) : la dernière modification gagne.
 - Rattrapage complet : sync_all (bouton « Synchroniser avec INES » de /admin/clients)."""
 import logging
 import re
+import unicodedata
 import threading
 
 from .. import db
@@ -22,6 +23,17 @@ log = logging.getLogger("digita.contacts")
 TAG = "DIGITA"        # sur tout contact suivi par DIGITA : on le retrouve d'un clic dans INES
 KIND_TAGS = {"client": "DIGITA client", "prospect": "DIGITA prospect"}
 LEGACY = {"digita"}
+# Étiquettes des autres marques du compte INES (31/12/2026) : jamais copiées dans une fiche ni renvoyées par DIGITA,
+# sinon une étiquette retirée dans INES (webhook perdu, contact recréé) reviendrait et confierait le contact à tort.
+OTHER_BRANDS = {"polys", "neomea", "major", "multiproshop"}
+
+
+def _words(tag):
+    return re.split(r"[^a-z0-9]+", unicodedata.normalize("NFD", str(tag)).encode("ascii", "ignore").decode().lower())
+
+
+def other_brand(tag):
+    return bool(OTHER_BRANDS & set(_words(tag)))
 
 
 def auto_tags(c):
@@ -31,7 +43,7 @@ def auto_tags(c):
 def assigned(tags):
     """Contact confié à DIGITA : « digita » en mot entier d'une étiquette (DIGITA, DIGITA.buzz, Client digita…),
     demande d'Anthony 31/12 ; « Marketing Digital » ne compte pas (même règle que le bouton d'INES)."""
-    return any("digita" in re.split(r"[^a-z0-9]+", str(t).lower()) for t in tags or [])
+    return any("digita" in _words(t) for t in tags or [])
 
 
 def _automatic(tag):
@@ -40,7 +52,7 @@ def _automatic(tag):
 
 def _body(c):
     address = ", ".join(x for x in (c.get("address"), c.get("commune")) if x)
-    tags = list(dict.fromkeys([*auto_tags(c), *Client.tag_list(c)]))
+    tags = list(dict.fromkeys([*auto_tags(c), *(t for t in Client.tag_list(c) if not other_brand(t))]))
     body = {"name": c["name"], "email": c.get("email") or None, "phone": c.get("phone") or None,
             "address": address or None, "notes": c.get("notes") or None, "category": "Client DIGITA", "tags": tags}
     if c.get("company"):
@@ -53,7 +65,10 @@ def push(client):
     try:
         if client.get("ines_contact_id"):
             try:
-                billing._call("PUT", f"/api/v1/contacts/{client['ines_contact_id']}", billing.OWN, json=_body(client))
+                path = f"/api/v1/contacts/{client['ines_contact_id']}"
+                body = _body(client)  # les étiquettes des autres marques restent celles qu'INES a maintenant
+                body["tags"] += [t for t in billing._call("GET", path, billing.OWN).json().get("tags") or [] if other_brand(t)]
+                billing._call("PUT", path, billing.OWN, json=body)
                 return True
             except billing.BillingError as e:
                 if "introuvable" not in str(e).lower():
@@ -117,7 +132,7 @@ def _fields(contact, current=None):
             # Venu d'un formulaire du site : prospect tant que personne n'en a fait un client (comme POLYServices).
             or ("prospect" if any(str(t).startswith("form:") for t in tags)
                 or "prospect" in str(contact.get("category") or "").lower() else "client"))
-    own = [t for t in tags if not _automatic(t) and not t.startswith("POLYS") and t.lower() != "polys"]
+    own = [t for t in tags if not _automatic(t) and not other_brand(t)]
     out = {"kind": kind, "tags": Client.clean_tags(own),
            "name": (contact.get("name") or current.get("name") or "Sans nom")[:120],
            "email": (contact.get("email") or "")[:255].lower(), "phone": (contact.get("phone") or "")[:30],

@@ -76,3 +76,22 @@ def test_admin_link_comes_back_after_login():
     assert auth._home_after_login(req).headers["location"] == "/admin/clients?q=jean%40x.re"
     req = SimpleNamespace(session={"redirect_after_login": "/\\\\evil.com", "user_role": "admin"})
     assert auth._home_after_login(req).headers["location"] == "/admin/dashboard"
+
+
+def test_other_brands_tags_never_pushed_back(monkeypatch):
+    """Étiquettes MAJOR/POLYS/Néoméa : ni copiées dans la fiche, ni renvoyées ; celles qu'INES a sont gardées."""
+    assert contacts_sync._fields({"name": "A", "tags": ["DIGITA", "MAJOR", "Client NéoMéa", "vip"]})["tags"] == "vip"
+    assert contacts_sync._body({"name": "A", "kind": "client", "tags": "vip, POLYS"})["tags"] == ["DIGITA", "DIGITA client", "vip"]
+    calls = []
+
+    class R:
+        def __init__(self, data): self.data = data
+        def json(self): return self.data
+
+    def call(method, path, owner, json=None, **k):
+        calls.append((method, json))
+        return R({"tags": ["MAJOR", "ancienne"]})
+    monkeypatch.setattr(contacts_sync.billing, "_call", call)
+    assert contacts_sync.push({"id": 1, "ines_contact_id": "c", "name": "A", "kind": "client", "tags": "vip, major"})
+    assert calls[-1] == ("PUT", {**contacts_sync._body({"name": "A", "kind": "client", "tags": "vip"}),
+                                 "tags": ["DIGITA", "DIGITA client", "vip", "MAJOR"]})
