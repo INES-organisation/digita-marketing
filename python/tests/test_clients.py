@@ -26,6 +26,12 @@ def test_only_digita_contacts_become_fiches(monkeypatch):
                                            "contact": {"id": "b", "tags": ["DIGITA"], "category": "Client DIGITA"}})
     assert contacts_sync.apply_ines_event({"event": "crm.contact.updated", "contact": {"id": "c", "tags": ["DIGITA", "spam"]}})
     assert created == []
+    monkeypatch.setattr(contacts_sync.db, "execute", lambda sql, p=None: None)
+    monkeypatch.setattr(contacts_sync.Client, "add_event", lambda *a: None)
+    monkeypatch.setattr(contacts_sync, "import_history", lambda *a: None)
+    contacts_sync.apply_ines_event({"event": "crm.contact.updated", "contact": {"id": "d", "tags": ["DIGITA.buzz"]}})
+    assert len(created) == 1
+    assert contacts_sync._fields({"name": "A", "tags": ["DIGITA.buzz"], "category": "Prospect"})["kind"] == "prospect"
     assert contacts_sync._fields({"name": "A", "tags": ["form:contact"]})["kind"] == "prospect"
 
 
