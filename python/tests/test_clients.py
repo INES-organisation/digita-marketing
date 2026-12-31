@@ -24,7 +24,9 @@ def test_only_digita_contacts_become_fiches(monkeypatch):
     # contact que DIGITA vient lui-même de créer : relié par push, pas de doublon
     assert contacts_sync.apply_ines_event({"event": "crm.contact.created",
                                            "contact": {"id": "b", "tags": ["DIGITA"], "category": "Client DIGITA"}})
+    assert contacts_sync.apply_ines_event({"event": "crm.contact.updated", "contact": {"id": "c", "tags": ["DIGITA", "spam"]}})
     assert created == []
+    assert contacts_sync._fields({"name": "A", "tags": ["form:contact"]})["kind"] == "prospect"
 
 
 def test_devis_editor_defaults_to_vat_exemption():

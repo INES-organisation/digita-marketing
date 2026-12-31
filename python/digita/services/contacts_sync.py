@@ -106,7 +106,9 @@ def _fields(contact, current=None):
     current = current or {}
     tags = contact.get("tags") or []
     kind = ("prospect" if "DIGITA prospect" in tags else "client" if "DIGITA client" in tags
-            else current.get("kind") or "client")
+            else current.get("kind")
+            # Venu d'un formulaire du site : prospect tant que personne n'en a fait un client (comme POLYServices).
+            or ("prospect" if any(str(t).startswith("form:") for t in tags) else "client"))
     own = [t for t in tags if not _automatic(t) and not t.startswith("POLYS") and t.lower() != "polys"]
     out = {"kind": kind, "tags": Client.clean_tags(own),
            "name": (contact.get("name") or current.get("name") or "Sans nom")[:120],
@@ -134,8 +136,8 @@ def apply_ines_event(payload):
     if row:
         Client.update(row["id"], _fields(contact, row))
         return True
-    if "digita" not in tags:
-        return True
+    if "digita" not in tags or tags & {"spam", "spam?"}:
+        return True  # comme POLYServices (23/12) : un contact marqué spam ne devient pas une fiche
     if payload.get("event") == "crm.contact.created" and contact.get("category") == "Client DIGITA":
         return True  # contact que DIGITA vient de créer (push) : c'est push qui le relie à sa fiche
     row = Client.by_email(contact.get("email")) if contact.get("email") else None
