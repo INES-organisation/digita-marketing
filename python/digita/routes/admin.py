@@ -137,8 +137,12 @@ def dashboard(request):
         "projects": project_stats,
         "revenue": Admin.revenue_stats(),
     }
+    from ..models import billing_doc as BillingDoc, client as Client
     return _view(request, "admin/dashboard", {
-        "pageTitle": "Dashboard",
+        "pageTitle": "Tableau de bord",
+        "billing": BillingDoc.own_overview(), "fiches": Client.count(),
+        "fichesUnread": sum(Client.unread_by_owner().values()),
+        "recentFiches": Client.listing("", "")[:6],
         "stats": stats,
         "projectStats": project_stats,
         "recentContacts": Admin.contacts(5),

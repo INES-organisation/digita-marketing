@@ -28,7 +28,7 @@
 .pa-urgent { color: #b91c1c; font-weight: 700; }
 .pa-timeline { list-style: none; padding: 0; margin: 0; }
 .pa-timeline li { padding: .6rem .8rem; border-left: 3px solid var(--border); margin-bottom: .5rem; background: #f8fafc; border-radius: 0 8px 8px 0; }
-.pa-timeline li.is-client { border-color: var(--primary); background: #ecfeff; }
+.pa-timeline li.is-client { border-color: var(--primary); background: #eff6ff; }
 .pa-timeline li.is-note { border-color: #c9a227; background: #fefce8; }
 .pa-timeline time { display: block; font-size: .75rem; color: var(--text-secondary); }
 .pa-photos { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -41,7 +41,7 @@
 .pa-cat summary .bi { font-size: 1.3rem; color: var(--primary); }
 .pa-cat[open] summary { margin-bottom: 1rem; }
 .pa-item { display: grid; grid-template-columns: 2.2fr 2.4fr .9fr 1fr auto auto auto; gap: .5rem; align-items: center; padding: .5rem 0; border-bottom: 1px dashed var(--border); scroll-margin-top: 90px; }
-.pa-item:target { background: #ecfeff; }
+.pa-item:target { background: #eff6ff; }
 .pa-item .form-control, .pa-item .form-select { font-size: .85rem; padding: .3rem .5rem; }
 .pa-item.is-off { opacity: .55; }
 @media (max-width: 992px) { .pa-item { grid-template-columns: 1fr 1fr; } }
@@ -53,7 +53,7 @@
 .ps-docs small { color: var(--text-secondary); }
 .ps-aud { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(201, 162, 39, 0.16); color: #7a5f12; }
 .v2-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.8rem; border-radius: 8px; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 600; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
-.v2-btn:hover { background: #ecfeff; color: var(--primary-dark); }
+.v2-btn:hover { background: #eff6ff; color: var(--primary-dark); }
 .v2-btn-primary { background: var(--primary); color: #fff; }
 .v2-btn-primary:hover { background: var(--primary-dark); color: #fff; }
 .v2-link { color: var(--primary); cursor: pointer; font-weight: 600; }
@@ -61,14 +61,14 @@ details > summary.v2-btn { list-style: none; }
 details > summary.v2-btn::-webkit-details-marker { display: none; }
 .pa-fil { list-style: none; padding: 0; margin: 0 0 1rem; max-height: 480px; overflow-y: auto; }
 .pa-fil li { padding: 0.6rem 0.8rem; margin-bottom: 0.5rem; border-radius: 10px; background: var(--light); border: 1px solid var(--border); }
-.pa-fil li.is-client { background: #ecfeff; border-color: #a5f3fc; }
+.pa-fil li.is-client { background: #eff6ff; border-color: #bfdbfe; }
 .pa-fil li.is-note { background: #fffbeb; border-color: #fde68a; }
 .pa-fil time { display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.2rem; }
 .pa-link { word-break: break-all; font-size: 0.85rem; }
 /* Facture totale / d'acompte / de solde (20/12/2026) */
 .ps-choices { display: grid; gap: 0.4rem; }
 .ps-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.55rem 0.75rem; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 10px; cursor: pointer; }
-.ps-choice:has(input:checked) { border-color: #0e7490; background: rgba(14, 116, 144, 0.08); }
+.ps-choice:has(input:checked) { border-color: #1d4ed8; background: rgba(29, 78, 216, 0.08); }
 .ps-choice input { margin-top: 0.3rem; }
 .ps-choice small { display: block; opacity: 0.75; }
 .ps-invoice form:not(:has(input[value="acompte"]:checked)) .ps-deposit { display: none; }
@@ -92,7 +92,7 @@ body.pa-shell { background: #f3f6f9; display: flex; min-height: 100vh; }
 @media (max-width: 575.98px) { .pa-stats { grid-template-columns: 1fr; } }
 .pa-stat { display: flex; gap: .9rem; align-items: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.2rem; text-decoration: none; color: inherit; box-shadow: var(--shadow-sm); transition: border-color .15s, transform .15s; }
 .pa-stat:hover { border-color: var(--primary); transform: translateY(-1px); }
-.pa-stat__icon { flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem; background: #ecfeff; color: var(--primary); }
+.pa-stat__icon { flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem; background: #eff6ff; color: var(--primary); }
 .pa-stat__icon.is-gold { background: #fdf6e3; color: #9a7a1c; }
 .pa-stat__icon.is-green { background: #ecfdf5; color: #047857; }
 .pa-stat__icon.is-violet { background: #f5f3ff; color: #6d28d9; }
@@ -122,7 +122,7 @@ body.pa-shell { background: #f3f6f9; display: flex; min-height: 100vh; }
 .ps-lines td:nth-child(2) input { max-width: 70px; }
 .ps-lines textarea { resize: none; overflow: hidden; min-height: 31px; }
 .ps-line-total { white-space: nowrap; font-weight: 600; padding-top: .35rem !important; }
-.ps-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: flex-end; padding: .75rem 1rem; border-radius: 10px; background: rgba(14, 116, 144, .08); }
+.ps-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: flex-end; padding: .75rem 1rem; border-radius: 10px; background: rgba(29, 78, 216, .08); }
 .ps-totals strong { margin-left: .35rem; }
 .ps-editor__preview { position: sticky; top: 1rem; }
 .ps-editor__preview iframe { width: 100%; height: 78vh; min-height: 520px; border: 1px solid rgba(100, 116, 139, .3); border-radius: 10px; background: #e2e8f0; }
