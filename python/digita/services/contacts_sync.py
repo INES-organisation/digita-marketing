@@ -27,6 +27,11 @@ def auto_tags(c):
     return [TAG, KIND_TAGS.get(c.get("kind"), "DIGITA client")]
 
 
+def assigned(tags):
+    """Contact confié à DIGITA : toute étiquette contenant « digita » (DIGITA, DIGITA.buzz…), demande d'Anthony 31/12."""
+    return any("digita" in str(t).lower() for t in tags or [])
+
+
 def _automatic(tag):
     return tag == TAG or tag in KIND_TAGS.values() or tag.lower() in LEGACY
 
@@ -108,7 +113,8 @@ def _fields(contact, current=None):
     kind = ("prospect" if "DIGITA prospect" in tags else "client" if "DIGITA client" in tags
             else current.get("kind")
             # Venu d'un formulaire du site : prospect tant que personne n'en a fait un client (comme POLYServices).
-            or ("prospect" if any(str(t).startswith("form:") for t in tags) else "client"))
+            or ("prospect" if any(str(t).startswith("form:") for t in tags)
+                or "prospect" in str(contact.get("category") or "").lower() else "client"))
     own = [t for t in tags if not _automatic(t) and not t.startswith("POLYS") and t.lower() != "polys"]
     out = {"kind": kind, "tags": Client.clean_tags(own),
            "name": (contact.get("name") or current.get("name") or "Sans nom")[:120],
@@ -136,7 +142,7 @@ def apply_ines_event(payload):
     if row:
         Client.update(row["id"], _fields(contact, row))
         return True
-    if "digita" not in tags or tags & {"spam", "spam?"}:
+    if not assigned(tags) or tags & {"spam", "spam?"}:
         return True  # comme POLYServices (23/12) : un contact marqué spam ne devient pas une fiche
     if payload.get("event") == "crm.contact.created" and contact.get("category") == "Client DIGITA":
         return True  # contact que DIGITA vient de créer (push) : c'est push qui le relie à sa fiche
@@ -170,15 +176,16 @@ def import_history(client_id, contact_id):
 
 
 def sync_all():
-    """Rattrapage : envoie les fiches sans contact INES, puis importe les contacts INES étiquetés « DIGITA »."""
+    """Rattrapage : envoie les fiches sans contact INES, puis importe les contacts INES dont une étiquette contient « digita »."""
     pushed = sum(push(c) for c in db.fetch_all("SELECT * FROM crm_clients WHERE ines_contact_id IS NULL"))
     known = {r["ines_contact_id"] for r in db.fetch_all(
         "SELECT ines_contact_id FROM crm_clients WHERE ines_contact_id IS NOT NULL")}
     pulled, page = 0, 1
-    while page <= 25:  # ponytail: 5 000 contacts « DIGITA » au plus
-        data = billing._call("GET", "/api/v1/contacts/", billing.OWN, params={"page": page, "limit": 200, "tags": TAG}).json()
+    while page <= 50:  # ponytail: 10 000 contacts du compte parcourus au plus
+        data = billing._call("GET", "/api/v1/contacts/", billing.OWN, params={"page": page, "limit": 200}).json()
+        # ponytail: INES ne filtre que l'étiquette exacte ; « contient digita » se trie ici, page par page.
         for c in data.get("contacts", []):
-            if c["id"] not in known:
+            if c["id"] not in known and assigned(c.get("tags")):
                 apply_ines_event({"event": "crm.contact.created", "contact": c})
                 pulled += 1
         if page * 200 >= data.get("total", 0):

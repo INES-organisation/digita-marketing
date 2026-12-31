@@ -22,8 +22,8 @@
     {% endif %}
     <div class="pa-card">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2"><h2>Fiches ({{ fiches|length }})</h2>
-            {% if inesReady %}<form method="POST" action="/admin/clients/synchroniser"><button class="btn btn-sm btn-outline-secondary" title="Envoie les fiches non liées et reprend les contacts INES portant l'étiquette « DIGITA »"><i class="bi bi-arrow-repeat"></i> Synchroniser avec INES</button></form>{% endif %}</div>
-        <p class="pa-help">Vos clients et prospects : devis et factures au nom de DIGITA (INES), documents, messages et espace client sans inscription. Synchronisés avec le CRM d'INES. Pour confier à DIGITA un client saisi dans INES, ajoutez-lui l'étiquette « DIGITA » dans INES : sa fiche apparaît ici avec ses devis et factures.</p>
+            {% if inesReady %}<form method="POST" action="/admin/clients/synchroniser"><button class="btn btn-sm btn-outline-secondary" title="Envoie les fiches non liées et reprend les contacts INES dont une étiquette contient « DIGITA » (DIGITA, DIGITA.buzz…)"><i class="bi bi-arrow-repeat"></i> Synchroniser avec INES</button></form>{% endif %}</div>
+        <p class="pa-help">Vos clients et prospects : devis et factures au nom de DIGITA (INES), documents, messages et espace client sans inscription. Synchronisés avec le CRM d'INES. Pour confier à DIGITA un client saisi dans INES, ajoutez-lui dans INES une étiquette contenant « DIGITA » (DIGITA, DIGITA.buzz…) : sa fiche apparaît ici avec ses devis et factures.</p>
         {% if fiches %}
         <div class="table-responsive"><table class="table align-middle mb-0">
             <thead><tr><th>Client</th><th>Type</th><th>Contact</th><th>Ville</th><th>Mise à jour</th></tr></thead>
