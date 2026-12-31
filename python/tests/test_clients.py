@@ -55,3 +55,10 @@ def test_ines_webhook_requires_signature(monkeypatch):
     assert c.post("/internal/ines/webhook", content=body, headers={"x-ines-timestamp": ts, "x-ines-signature": "sha256=x"}).status_code == 403
     assert c.post("/internal/ines/webhook", content=body, headers={"x-ines-timestamp": ts, "x-ines-signature": sig}).status_code == 200
     assert seen == [{"event": "send", "document_id": "x"}]
+
+
+def test_fiche_links_back_to_ines(monkeypatch):
+    from digita.routes import fiches
+    monkeypatch.delenv("INES_PUBLIC_URL", raising=False)
+    assert fiches._ines_url({"ines_contact_id": "abc"}) == "https://ines.weballone.com/crm/contacts/abc"
+    assert fiches._ines_url({"ines_contact_id": None}) is None

@@ -1,5 +1,5 @@
 {# Fiche client de l'admin DIGITA (repris de POLYServices). Variables : fiche, c (valeurs du formulaire), errors, base (URL de la fiche),
-   listBase, kinds, events, projects, documents, docKinds, audiences, billingDocs, taxRates, identities, signatures,
+   listBase, kinds, events, projects (avec brief), siteRequests, inesUrl, documents, docKinds, audiences, billingDocs, taxRates, identities, signatures,
    billingReady, portalUrl, waPortal, csrf, isAdmin, signaturesUrl, card (classe des cartes), listClass. #}
 <div class="row g-4">
     <div class="col-xl-7">
@@ -61,11 +61,19 @@
         {% if projects %}<div class="{{ card }}" id="projets">
             <h2>Projets sur le site</h2>
             <ul class="ps-docs">{% for pr in projects %}<li><span><a href="/admin/projects/{{ pr.id }}"><strong>{{ h(pr.title) }}</strong></a><br>
-                <small>{{ h(pr.type_label) }} · <span class="ps-aud">{{ h(pr.status_label) }}</span></small></span></li>{% endfor %}</ul>
+                <small>{{ h(pr.type_label) }} · <span class="ps-aud">{{ h(pr.status_label) }}</span></small>
+                {% if pr.brief %}<details class="mt-1"><summary class="v2-link small">Brief</summary><p class="small mb-0" style="white-space:pre-line">{{ h(pr.brief) }}</p></details>{% endif %}</span></li>{% endfor %}</ul>
+        </div>{% endif %}
+        {% if siteRequests %}<div class="{{ card }}" id="demandes">
+            <h2>Demandes reçues sur le site</h2>
+            <ul class="ps-docs">{% for m in siteRequests %}<li><span><a href="/admin/contacts/{{ m.id }}"><strong>{{ h(m.subject or 'Message') }}</strong></a>
+                <small>· {{ date('d/m/Y', strtotime(m.created_at)) if m.created_at else '' }}</small>
+                <details class="mt-1"><summary class="v2-link small">Lire</summary><p class="small mb-0" style="white-space:pre-line">{{ h(m.message) }}</p></details></span></li>{% endfor %}</ul>
         </div>{% endif %}
         <form class="{{ card }}" method="POST" action="{{ base }}">
             {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
-            <h2>Coordonnées</h2>
+            <div class="d-flex justify-content-between align-items-center gap-2"><h2>Coordonnées</h2>
+                {% if inesUrl %}<a class="v2-btn" href="{{ inesUrl }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ouvrir dans INES</a>{% endif %}</div>
             {% if errors %}<div class="alert alert-danger" role="alert"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
             {% include 'includes/partials/fiche-fields.html' %}
             <p class="mb-2">{% if fiche.phone %}<a href="tel:{{ h(fiche.phone) }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ h(fiche.phone) }}</a>{% endif %}

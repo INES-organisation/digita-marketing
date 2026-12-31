@@ -6,7 +6,7 @@ from ..models import client as Client
 from ..services import ines
 from . import devis_editor, fiches
 from .admin import _current_user, _flash, _view, admin_only
-from .common import not_found
+from .common import not_found, redirect
 
 
 def _flashes(request):
@@ -33,6 +33,17 @@ def clients_list(request):
         "pageTitle": "Clients", "section": "clients", "fiches": Client.listing(q, kind), "unread": Client.unread_by_owner(),
         "kinds": Client.KINDS, "q": q, "kind": kind or "", "billing": overview, "inesReady": ines.enabled(),
         **_flashes(request), "currentUser": _current_user(request)})
+
+
+@admin_only
+def from_ines(request, contact_id):
+    """Lien « Gérer dans DIGITA » d'un contact INES : ouvre sa fiche, ou explique comment la créer."""
+    fiche = Client.by_ines_contact(contact_id)
+    if fiche:
+        return redirect(f"/admin/clients/{fiche['id']}")
+    _flash(request, "error", "Ce contact INES n'a pas encore de fiche DIGITA : ajoutez-lui dans INES une étiquette "
+                             "contenant « DIGITA », puis cliquez sur « Synchroniser avec INES ».")
+    return redirect("/admin/clients")
 
 
 @admin_only

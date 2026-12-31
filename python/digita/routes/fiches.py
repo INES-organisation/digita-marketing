@@ -5,6 +5,7 @@ par e-mail (identité et signature d'INES au choix, aperçu) ou par WhatsApp. Pa
 Exemple : un prospect appelle → « Nouveau prospect + devis » → le devis est préparé dans INES, relu (PDF, aperçu
 de l'e-mail), puis envoyé ; le client le signe sur digita.buzz."""
 import logging
+import os
 from dataclasses import dataclass
 from typing import Callable
 
@@ -115,7 +116,14 @@ def show(request, ctx, client_id, errors=None, values=None):
         "billingReady": billing.ines.enabled(), "portalUrl": facturation.portal_url(fiche),
         "waPortal": _wa_portal(fiche, ctx), "csrf": ctx.csrf, "isAdmin": True, "actions": facturation.ACTIONS,
         "signaturesUrl": "/admin/signatures", "projects": ProClient.projects(fiche),
+        "siteRequests": ProClient.site_requests(fiche), "inesUrl": _ines_url(fiche),
     })
+
+
+def _ines_url(fiche):
+    if not fiche.get("ines_contact_id"):
+        return None
+    return os.getenv("INES_PUBLIC_URL", "https://ines.weballone.com").rstrip("/") + f"/crm/contacts/{fiche['ines_contact_id']}"
 
 
 def _wa_portal(fiche, ctx):
