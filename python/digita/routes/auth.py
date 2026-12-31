@@ -18,7 +18,7 @@ def _authenticated(request):
 def _home_after_login(request):
     """Page d'origine (commande, formation, projet…) si elle a été mémorisée, sinon l'espace de la personne."""
     target = request.session.pop("redirect_after_login", None)
-    if isinstance(target, str) and target.startswith("/") and not target.startswith("//"):
+    if isinstance(target, str) and target.startswith("/") and not target.startswith(("//", "/\\")):
         return redirect(target)
     return redirect("/admin/dashboard" if request.session.get("user_role") == "admin" else "/espace-client")
 

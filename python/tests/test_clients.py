@@ -63,3 +63,16 @@ def test_fiche_links_back_to_ines(monkeypatch):
     monkeypatch.delenv("INES_PUBLIC_URL", raising=False)
     assert fiches._ines_url({"ines_contact_id": "abc"}) == "https://ines.weballone.com/crm/contacts/abc"
     assert fiches._ines_url({"ines_contact_id": None}) is None
+
+
+def test_admin_link_comes_back_after_login():
+    from types import SimpleNamespace
+    from digita.routes import analytics, auth
+    url = SimpleNamespace(path="/admin/clients", query="q=jean%40x.re")
+    asked = SimpleNamespace(session={}, method="GET", url=url)
+    assert analytics._require_admin(asked).headers["location"].endswith("/connexion")
+    assert asked.session["redirect_after_login"] == "/admin/clients?q=jean%40x.re"
+    req = SimpleNamespace(session={"redirect_after_login": "/admin/clients?q=jean%40x.re", "user_role": "admin"})
+    assert auth._home_after_login(req).headers["location"] == "/admin/clients?q=jean%40x.re"
+    req = SimpleNamespace(session={"redirect_after_login": "/\\\\evil.com", "user_role": "admin"})
+    assert auth._home_after_login(req).headers["location"] == "/admin/dashboard"
