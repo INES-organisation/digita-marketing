@@ -1,0 +1,12 @@
+{# Fil d'une fiche. Variables : events, viewer ('owner' | 'client'), ownerName, clientName, listClass. #}
+<ol class="{{ listClass }} mb-3">
+    {% for e in events %}
+    {% if e.author == 'client' %}{% set who = 'Vous' if viewer == 'client' else clientName %}{% elif viewer == 'client' %}{% set who = ownerName %}{% elif e.author == 'system' %}{% set who = 'Site' %}{% else %}{% set who = 'Vous' if e.author in ('admin', 'pro') else e.author %}{% endif %}
+    <li class="{{ 'is-client' if e.author == 'client' else ('is-note' if e.audience == 'owner' else '') }}">
+        <time datetime="{{ e.created_at }}">{{ date('d/m/Y à H:i', strtotime(e.created_at)) }} · <span class="ps-who">{{ h(who) }}</span>{% if e.audience == 'owner' and viewer != 'client' %}<span class="ps-aud">note privée</span>{% endif %}</time>
+        <div class="ps-msg" style="white-space:pre-line">{{ h(e.body) }}</div>
+    </li>
+    {% else %}
+    <li>Aucun échange pour l'instant.</li>
+    {% endfor %}
+</ol>

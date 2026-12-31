@@ -185,3 +185,14 @@ def push_sale(invoice):
     except (httpx.HTTPError, ValueError) as e:
         log.warning("Vente %s non enregistrée dans INES : %s", invoice.get("invoice_number"), e)
     return False
+
+
+def replay_outbox():
+    """Tâche « outbox » : rejoue les synchros de fiches clients restées en échec (services/outbox.py)."""
+    if not enabled():
+        return {"sent": 0, "failed": 0, "skipped": "INES_API_KEY absent"}
+    from . import contacts_sync, outbox
+    return outbox.flush({
+        "contact": lambda p: contacts_sync.replay("contact", p),
+        "contact_untag": lambda p: contacts_sync.replay("contact_untag", p),
+    })

@@ -1,0 +1,6 @@
+<div class="container-fluid px-4 py-4">
+    <div class="pa-head"><h1>Devis {{ h(doc.number) }}</h1></div>
+    {% include 'app/Views/admin/clients/_flash.html' %}
+    {% set card = 'pa-card' %}
+    {% include 'includes/partials/devis-editor.html' %}
+</div>

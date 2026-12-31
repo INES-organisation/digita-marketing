@@ -1,0 +1,53 @@
+<section class="pg-hero">
+    <div class="container-fluid">
+        <p class="v2-badge"><span class="v2-dot"></span>Mon espace {{ h(ownerName) }}</p>
+        <h1>Bonjour {{ h(fiche.name) }}</h1>
+        <p class="pg-lead">Vos devis et factures, vos documents et nos échanges. Ce lien vous est personnel : ne le transférez pas.</p>
+    </div>
+</section>
+<section class="v2-section">
+    <div class="container-fluid v2-container">
+        {% if flash %}<div class="alert {{ 'alert-success' if flash.ok else 'alert-danger' }}" role="status">{{ h(flash.message) }}</div>{% endif %}
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <div class="pf-card mb-4" id="facturation">
+                    <h2>Devis et factures</h2>
+                    {% if billingDocs %}
+                    <ul class="ps-docs">{% for d in billingDocs %}
+                        <li><i class="bi {{ 'bi-file-earmark-text' if d.kind == 'devis' else 'bi-receipt' }}" aria-hidden="true"></i>
+                            <div class="flex-grow-1"><a href="{{ d.share_url }}">{{ d.kind_label }} {{ h(d.number) }}</a>{% if d.title %} · {{ h(d.title) }}{% endif %}<br>
+                                <small>{{ number_format(d.amount_ttc, 2, ',', ' ') }} € TTC · <span class="ps-aud">{{ d.status_label }}</span></small></div>
+                            <a href="{{ d.share_url }}" class="v2-btn {{ 'v2-btn-primary' if d.kind == 'devis' and d.status == 'envoye' else 'v2-btn-ghost' }} btn-sm text-nowrap">{{ 'Lire et signer' if d.kind == 'devis' and d.status == 'envoye' else 'Voir' }}</a></li>
+                    {% endfor %}</ul>
+                    {% else %}<p class="text-muted mb-0">Aucun devis ni facture pour l'instant.</p>{% endif %}
+                </div>
+                <div class="pf-card mb-4" id="documents">
+                    <h2>Documents</h2>
+                    {% set docBase = '/espace/' ~ token ~ '/document' %}{% set canDelete = false %}
+                    {% include 'includes/partials/fiche-docs.html' %}
+                    <form action="/espace/{{ token }}/documents" method="POST" enctype="multipart/form-data">
+                        {{ CsrfMiddleware_field() }}
+                        <label for="s-files" class="form-label">Envoyer des documents (contrat signé, logo, photos, cahier des charges en PDF)</label>
+                        <select name="kind" class="form-select mb-2" aria-label="Type de document"><option value="contrat">Contrat</option><option value="photo">Photo ou logo</option><option value="maquette">Visuel</option><option value="cahier">Cahier des charges</option><option value="autre" selected>Autre document</option></select>
+                        <input id="s-files" type="file" name="files" class="form-control mb-2" accept="image/*,application/pdf" multiple required>
+                        <input name="title" class="form-control mb-2" maxlength="200" placeholder="Titre (facultatif), par exemple : logo en haute définition" aria-label="Titre">
+                        <button type="submit" class="v2-btn v2-btn-ghost"><i class="bi bi-upload" aria-hidden="true"></i> Envoyer</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5" id="echanges">
+                <div class="pf-card">
+                    <h2>Échanges avec {{ h(ownerName) }}</h2>
+                    {% set viewer = 'client' %}{% set clientName = fiche.name %}{% set listClass = 'ps-timeline' %}
+                    {% include 'includes/partials/fiche-fil.html' %}
+                    <form action="/espace/{{ token }}/message" method="POST">
+                        {{ CsrfMiddleware_field() }}
+                        <label for="s-msg" class="form-label">Écrire à {{ h(ownerName) }}</label>
+                        <textarea id="s-msg" name="message" class="form-control mb-2" rows="3" maxlength="3000" required></textarea>
+                        <button type="submit" class="v2-btn v2-btn-primary"><i class="bi bi-send" aria-hidden="true"></i> Envoyer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

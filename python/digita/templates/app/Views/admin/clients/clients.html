@@ -1,0 +1,39 @@
+<div class="container-fluid px-4 py-4">
+    <div class="pa-head"><h1>Clients</h1>
+        <form class="d-flex gap-2" method="GET">
+            <select name="type" class="form-select w-auto" aria-label="Type"><option value="">Tous</option>{% for k, v in kinds.items() %}<option value="{{ k }}"{{ ' selected' if kind == k else '' }}>{{ v }}s</option>{% endfor %}</select>
+            <input name="q" class="form-control" placeholder="Nom, entreprise, e-mail, téléphone, étiquette…" value="{{ h(q) }}" aria-label="Rechercher"><button class="btn btn-primary" aria-label="Rechercher"><i class="bi bi-search"></i></button></form>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/admin/clients/nouveau?devis=1" class="btn btn-success"><i class="bi bi-file-earmark-plus"></i> Nouveau prospect + devis</a>
+            <a href="/admin/clients/nouveau?type=client" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Nouvelle fiche</a>
+            <a href="/admin/signatures" class="btn btn-outline-secondary"><i class="bi bi-pen"></i> Signatures</a>
+        </div></div>
+    {% include 'app/Views/admin/clients/_flash.html' %}
+    {% if billing %}
+    <div class="pa-card">
+        <h2>Devis et factures</h2>
+        <div class="row g-3 text-center">
+            <div class="col-6 col-lg-3"><div class="fs-4 fw-bold">{{ billing.pending }}</div><small class="text-muted">devis en attente · {{ number_format(billing.pending_ttc, 2, ',', ' ') }} €</small></div>
+            <div class="col-6 col-lg-3"><div class="fs-4 fw-bold">{{ billing.to_invoice }}</div><small class="text-muted">devis acceptés à facturer · {{ number_format(billing.to_invoice_ttc, 2, ',', ' ') }} €</small></div>
+            <div class="col-6 col-lg-3"><div class="fs-4 fw-bold">{{ billing.to_collect }}</div><small class="text-muted">factures à encaisser{{ ' (' ~ billing.late ~ ' en retard)' if billing.late else '' }} · {{ number_format(billing.to_collect_ttc, 2, ',', ' ') }} €</small></div>
+            <div class="col-6 col-lg-3"><div class="fs-4 fw-bold">{{ number_format(billing.paid_year_ttc, 0, ',', ' ') }} €</div><small class="text-muted">encaissés cette année</small></div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="pa-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2"><h2>Fiches ({{ fiches|length }})</h2>
+            {% if inesReady %}<form method="POST" action="/admin/clients/synchroniser"><button class="btn btn-sm btn-outline-secondary" title="Envoie les fiches non liées et reprend les contacts INES portant l'étiquette « DIGITA »"><i class="bi bi-arrow-repeat"></i> Synchroniser avec INES</button></form>{% endif %}</div>
+        <p class="pa-help">Vos clients et prospects : devis et factures au nom de DIGITA (INES), documents, messages et espace client sans inscription. Synchronisés avec le CRM d'INES. Pour confier à DIGITA un client saisi dans INES, ajoutez-lui l'étiquette « DIGITA » dans INES : sa fiche apparaît ici avec ses devis et factures.</p>
+        {% if fiches %}
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Client</th><th>Type</th><th>Contact</th><th>Ville</th><th>Mise à jour</th></tr></thead>
+            <tbody>{% for f in fiches %}<tr>
+                <td><a href="/admin/clients/{{ f.id }}"><strong>{{ h(f.name) }}</strong></a>{% if f.company %}<br><small>{{ h(f.company) }}</small>{% endif %}{% if f.tags %}<br>{% for t in f.tags.split(',') %}<span class="ps-aud ms-0 me-1">{{ h(t.strip()) }}</span>{% endfor %}{% endif %}{% if unread.get(f.id) %} <span class="badge bg-warning text-dark" title="Messages non lus">{{ unread[f.id] }}</span>{% endif %}</td>
+                <td>{{ kinds[f.kind] }}</td>
+                <td>{% if f.email %}<a href="mailto:{{ h(f.email) }}">{{ h(f.email) }}</a><br>{% endif %}{% if f.phone %}<a href="tel:{{ h(f.phone) }}">{{ h(f.phone) }}</a>{% endif %}</td>
+                <td>{{ h(f.commune) }}</td><td>{{ date('d/m/Y', strtotime(f.updated_at)) }}</td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<p class="mb-0">Aucune fiche{{ ' pour cette recherche' if q else '' }}.</p>{% endif %}
+    </div>
+</div>

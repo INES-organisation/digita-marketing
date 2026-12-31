@@ -1,0 +1,10 @@
+{# Nouveau devis (brouillon dans INES). Variables : billAction (URL), taxRates, csrf (bool), identities (facultatif), openForm (bool). #}
+<details class="mt-3"{{ ' open' if openForm is defined and openForm else '' }}>
+    <summary class="v2-link">Préparer un devis</summary>
+    <form method="POST" action="{{ billAction }}" class="mt-2">
+        {% if csrf %}{{ CsrfMiddleware_field() }}{% endif %}
+        {% include 'includes/partials/billing-lines.html' %}
+        <button class="v2-btn v2-btn-primary"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i> Préparer le devis</button>
+        <small class="d-block text-muted mt-1">Le devis reste en brouillon : relisez le PDF avant de l'envoyer. Numéro, PDF et signature en ligne sont gérés par INES.</small>
+    </form>
+</details>

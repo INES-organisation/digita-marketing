@@ -9,7 +9,9 @@ utile ici (pas de cache fichier, autovacuum PostgreSQL) et sont abandonnés.
 import datetime
 import hashlib
 import hmac
+import json
 import os
+import time
 import urllib.parse
 
 from starlette.concurrency import run_in_threadpool
@@ -206,3 +208,26 @@ def reconcile_pending_orders():
 
 
 reconcile_orders = _cron(reconcile_pending_orders)
+
+
+# ---------------------------------------------------------------- INES : file d'attente et webhook (22/12/2026)
+outbox = _cron(ines.replay_outbox)  # toutes les 5 minutes (PROJECT_CRON_JOBS d'INES)
+
+
+async def ines_webhook(request):
+    """Événements du compte INES (devis signé, facture payée, contact modifié ou étiqueté « DIGITA »), signés
+    HMAC-SHA256(INES_WEBHOOK_SECRET, "<X-INES-Timestamp>.<corps>") ; plus de 5 minutes d'écart : refusé (rejeu)."""
+    from . import facturation
+    secret = os.getenv("INES_WEBHOOK_SECRET", "")
+    body = await request.body()
+    ts = request.headers.get("x-ines-timestamp", "")
+    expected = "sha256=" + hmac.new(secret.encode(), ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    if not secret or not ts.isdigit() or abs(time.time() - int(ts)) > 300 \
+            or not hmac.compare_digest(request.headers.get("x-ines-signature", ""), expected):
+        return _json({"error": "forbidden"}, 403)
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        return _json({"error": "bad json"}, 400)
+    ok = await run_in_threadpool(facturation.on_ines_event, payload if isinstance(payload, dict) else {})
+    return _json({"ok": ok}, 200 if ok else 503)
